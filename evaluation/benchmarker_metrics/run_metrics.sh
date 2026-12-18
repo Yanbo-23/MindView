@@ -50,10 +50,7 @@ mkdir -p "${METRICS_ROOT}"
 exec {METRICS_LOCK_FD}>"${METRICS_ROOT}/.run_metrics.lock"
 flock -n "${METRICS_LOCK_FD}" || { echo "[Error] Another metrics job is already writing: ${METRICS_ROOT}" >&2; exit 1; }
 
-# ========================= 5. Input snapshot =================================
-# Generation workers append to shards while they are running. Build an isolated
-# metadata snapshot so metrics always see a stable generation_results.json and
-# never modify or depend on a partially-written live shard.
+# Snapshot completed records while generation workers append to their shards.
 LIVE_BENCHMARK_OUTPUT_ROOT="${BENCHMARK_OUTPUT_ROOT}"
 SNAPSHOT_PARENT="${SNAPSHOT_PARENT:-${METRICS_ROOT}/input_snapshots}"
 mkdir -p "${SNAPSHOT_PARENT}"
@@ -142,8 +139,7 @@ for model_dir in sorted(path for path in source_root.iterdir() if path.is_dir())
         snapshot_run_dir = snapshot_root / model_dir.name / run_dir.name
         snapshot_run_dir.mkdir(parents=True, exist_ok=True)
 
-        # Symlinks keep constructed/relative image paths usable without copying
-        # any generated images into the snapshot.
+        # Preserve relative paths without copying images.
         for shot_dir in sorted(run_dir.glob("shot-*")):
             if shot_dir.is_dir():
                 (snapshot_run_dir / shot_dir.name).symlink_to(
@@ -200,14 +196,7 @@ run_metric_with_python() {
   local metric_name="$2"
   shift 2
 
-  echo
-  echo "======================================================================"
-  echo "[Metric] ${metric_name}"
-  echo "[Python] ${python_bin}"
-  echo "[GPU]    NUM_GPUS=${NUM_GPUS}"
-  echo "[GPU]    CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
-  echo "[GPU]    GPU_ARGS=${GPU_ARGS[*]}"
-  echo "======================================================================"
+  echo "[Metric] ${metric_name} python=${python_bin} ${GPU_ARGS[*]}"
 
   evaluation_python "${python_bin}" -m benchmarker_metrics.run \
     --metric "${metric_name}" \
@@ -240,10 +229,10 @@ if [[ "${RUN_VGGT}" == "1" ]]; then
     --vggt_model_name "${VGGT_MODEL_NAME}"
 fi
 
-# Combined raw summaries are diagnostic; build_metric_report.py defines final aggregation.
+# The report stage averages task scores separately from these per-module summaries.
 evaluation_python "${PYTHON_BIN}" -m benchmarker_metrics.summarize \
   --metrics_root "${METRICS_ROOT}" \
   --metrics "${SELECTED_METRICS_CSV}"
 
 echo
-echo "All metrics finished. Results are under: ${METRICS_ROOT}"
+echo "[Done] Metrics saved under ${METRICS_ROOT}"

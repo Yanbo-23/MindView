@@ -1,13 +1,12 @@
-"""SAT-v2 adapter following the current official public protocol.
+"""SAT-v2 circular evaluation.
 
 Official sources:
   * Dataset: https://huggingface.co/datasets/array/SAT-v2
   * Circular evaluator:
     https://github.com/arijitray1993/lmms-eval/tree/main/lmms_eval/tasks/sat_real
 
-The official test set has 150 source questions. Circular evaluation appends a
-second copy with the answer choices reversed, yielding 300 model calls. The
-official score is micro accuracy over those 300 calls.
+Score each of the 150 questions twice, reversing the choices on the second
+pass. Report accuracy across all 300 responses.
 """
 
 from __future__ import annotations
@@ -177,7 +176,7 @@ def load_sat_rows(parquet_path: Path) -> list[dict[str, Any]]:
 
 
 def build_sat_prompt(question: str, answers: Sequence[str]) -> str:
-    """Build the current official lmms-eval ``prompt_mode=sft`` prompt."""
+    """Format a SAT-v2 question in lmms-eval SFT mode."""
 
     if not answers or len(answers) > 26:
         raise ValueError(f"SAT answer count must be in [1, 26], got {len(answers)}")
@@ -231,11 +230,7 @@ def parse_strict_answer(
 
 
 def parse_official_compat_answer(response: str, target_letter: str) -> str:
-    """Mirror SAT's current target-aware lmms-eval parser for comparability.
-
-    This is intentionally reported separately from the strict parser because
-    the official fallback searches the response for the ground-truth letter.
-    """
+    """Use the SAT parser, whose fallback looks for the correct letter in the response."""
 
     match = _OFFICIAL_ANSWER_IS_PATTERN.search(response)
     prediction = match.group(1) if match else ""

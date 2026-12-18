@@ -10,7 +10,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class EvaluationTask:
-    """A lightweight, serializable unit used for deterministic rank sharding."""
+    """Identify one question variant before loading its images."""
 
     global_index: int
     eval_id: str
@@ -22,7 +22,7 @@ class EvaluationTask:
 
 @dataclass
 class EvaluationSample:
-    """A fully materialized model input for one evaluation task."""
+    """Pair a prompt and its images with the answer used for scoring."""
 
     task: EvaluationTask
     images: list[Any]
@@ -34,7 +34,7 @@ class EvaluationSample:
 
 
 class BenchmarkAdapter(ABC):
-    """Interface implemented by every supported understanding benchmark."""
+    """Load questions, build model inputs and score responses for one benchmark."""
 
     name: str
     protocol_version: str
@@ -42,12 +42,12 @@ class BenchmarkAdapter(ABC):
     @property
     @abstractmethod
     def tasks(self) -> Sequence[EvaluationTask]:
-        """Return every expanded evaluation task in canonical order."""
+        """Return tasks in dataset order, including option variants."""
 
     @property
     @abstractmethod
     def manifest_fragment(self) -> Mapping[str, Any]:
-        """Return immutable dataset/protocol metadata for resume protection."""
+        """Identify the dataset and scoring protocol for resume checks."""
 
     @abstractmethod
     def materialize(self, task: EvaluationTask) -> EvaluationSample:
@@ -67,13 +67,7 @@ class BenchmarkAdapter(ABC):
 
     @property
     def required_ok_boolean_fields(self) -> Sequence[str]:
-        """Boolean score fields required on every successful record.
-
-        ``parse_success`` is shared by the current multiple-choice adapters;
-        benchmark-specific correctness fields are declared by each adapter.
-        Keeping this contract here avoids teaching the common result writer
-        about SAT- or MMSI-specific metric names.
-        """
+        """List required flags. Adapters add their own correctness fields."""
 
         return ("parse_success",)
 
@@ -85,12 +79,7 @@ class BenchmarkAdapter(ABC):
         return ()
 
     def summary_lines(self, metrics: Mapping[str, Any]) -> Sequence[str]:
-        """Format a compact terminal summary.
-
-        Benchmark-specific adapters should override this when their metric
-        schema has a useful human-readable presentation. Keeping formatting in
-        the adapter lets new benchmarks plug into the common runner unchanged.
-        """
+        """Format the default summary for the terminal."""
 
         overall = metrics.get("overall", {})
         return (

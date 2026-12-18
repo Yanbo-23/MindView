@@ -28,49 +28,58 @@
 <p align="center">
   <img src="assets/teaser.png" width="960" alt="MindView: seven tasks, six metrics, and representative results" />
 </p>
-<p align="center"><strong>MindView.</strong> Seven diagnostic tasks turn partial multi-view observations and a language query into a held-out target-view generation problem.</p>
-
-## 🔔 Release checklist
-
-- [x] MindView-Bench benchmark data and fixed evaluation metadata
-- [x] MindView-Train data and reproducible BAGEL-SFT recipe
-- [x] Published BAGEL-SFT checkpoint and inference pipeline
-- [x] Six-component image metrics and validated report builder
-- [x] SAT-v2, MMSI-Bench, and MindCube-Tiny evaluation
-- [ ] Training-Free strategy (MindCue) — not open-sourced yet
+<p align="center">Given six photos of a room, can a model show what the camera would see after a 30° turn to the left?</p>
 
 ## 🧭 Introduction
 
-MindView evaluates language-guided target-view generation from multiple RGB images
-of the same indoor scene. It contains **1,500 cases from 513 scenes** across
-ScanNet, ScanNet++, and ARKitScenes. The standard input is **six context images
-and a spatial query**. Nested C3/C6/C10 settings produce 4,500 experiment records
-on these same cases. Targets, depth, and numerical camera parameters are withheld
-from the generator.
+MindView tests whether a model can generate a new view of a scene from RGB
+images and a spatial instruction. Some instructions specify a camera movement.
+Others ask the model to find an object or infer a viewpoint from several clues.
+The model sees neither camera poses nor depth maps. We compare its output with
+a real photo taken from the requested viewpoint.
 
-Seven tasks cover translation, rotation, composition, relational object grounding,
-target-facing reorientation, object-centric repositioning, and multi-cue viewpoint
-inference. This release provides evaluation, BAGEL supervised fine-tuning, and
-spatial-understanding transfer evaluation.
+The benchmark covers **1,500 cases across 513 scenes** from ScanNet, ScanNet++
+and ARKitScenes. Each case has three nested sets of input views (C3, C6, C10).
+The standard evaluation uses six views. The context study runs the same cases
+with all three sets, for 4,500 predictions per model.
 
-## 📁 Repository structure
+## 📁 Where to start
 
-| Directory | Guide |
-|---|---|
-| `evaluation/` | [Generate images, import your predictions, compute metrics](evaluation/README.md) |
-| `sft/` | [Reproduce the frozen BAGEL-SFT training recipe](sft/README.md) |
-| `understanding/` | [SAT-v2, MMSI-Bench, and MindCube-Tiny](understanding/README.md) |
-| `vggt/` | [Shared geometric model runtime](vggt/README.md) |
+| Goal | Guide |
+| --- | --- |
+| Evaluate BAGEL-SFT on 1,500 cases | [Set up and run C6](#download-resources) |
+| Evaluate my own predictions | [Import predictions](evaluation/README.md#evaluate-images-generated-outside-this-repository) |
+| Compare models or vary the number of views | [Evaluation protocols](evaluation/README.md#inputs-and-protocols) |
+| Fine-tune BAGEL on 20,000 examples | [Training](sft/README.md) |
+| Test spatial understanding | [SAT-v2, MMSI-Bench and MindCube-Tiny](understanding/README.md) |
+| Inspect the six scores | [Metrics](evaluation/benchmarker_metrics/README.md) and [VGGT](vggt/README.md) |
 
 ## 🚀 Evaluate MindView
 
-### Download resources
-
-Use the same immutable snapshot for metadata and image archives. From the
-repository root, install the Hugging Face CLI in a download environment, then:
+Run the commands from the repository root on Linux with Bash and Python 3.10.
+You can check the 4,500 benchmark records and preview a ten-case sample
+before downloading any images or weights.
 
 ```bash
-python -m pip install -U huggingface_hub
+bash evaluation/run.sh check
+python evaluation/sample_subset.py --output-jsonl outputs/sample10/input.jsonl --dry-run
+```
+
+### Download resources
+
+If `hf` is missing, install the Hugging Face CLI separately from the model
+environments.
+
+```bash
+python3.10 -m venv .venv/download
+.venv/download/bin/python -m pip install huggingface_hub
+export PATH="$PWD/.venv/download/bin:$PATH"
+```
+
+Download [MindView-Bench](https://huggingface.co/datasets/wangyanbo/MindView-Bench)
+and extract the RGB images and depth maps.
+
+```bash
 hf download wangyanbo/MindView-Bench --repo-type dataset \
   --revision f89c6d8342cb0ed5ff098115967e23813ec250ce \
   --local-dir resources/MindView-Bench
@@ -78,143 +87,77 @@ python resources/MindView-Bench/scripts/prepare_data.py \
   --repo resources/MindView-Bench --output resources/data
 ```
 
-Extraction verifies file and TAR-member hashes before restoring
-`resources/data/{scannet,scannetpp,arkitscenes}/`. The package includes **14,276
-RGB images and 14,276 depth maps**, covering generation inputs, targets, and fixed
-ten-view scoring references. Images and millimetre-depth values are preserved.
-For an optional integrity check without extraction, run:
-
-```bash
-python resources/MindView-Bench/scripts/prepare_data.py \
-  --repo resources/MindView-Bench --verify-only
-```
-
-[Train download and preparation](sft/README.md) uses snapshot
-`c838213f3358013345b5352fdef71a76dfb0d222`: 20,000 records and 104,716 RGB images.
-It can be extracted into the same `resources/data/` directory. Train and benchmark
-scene identities are disjoint. Model weights and understanding datasets have
-separate download instructions in their workflow guides.
-
-The public evaluation chain uses two Conda environments: `mindview_bagel` for
-BAGEL generation and understanding, and `mindview_metrics` for CLIP/DINO, Qwen-VL,
-and VGGT. Install the requirements from the workflow guides, download the pinned
-datasets and model snapshots, then fill in the interpreter and asset paths in
-`config.env.example`. The local bootstrap helper is intentionally kept out of
-the public release.
+The script verifies the archives and extracts 14,276 RGB images and 14,276
+depth maps. To verify the files without extracting them, replace `--output resources/data`
+with `--verify-only`.
 
 ### Configure and run
 
-Use Linux/Bash with the two prepared interpreters. BAGEL uses
-`mindview_bagel`; CLIP/DINO, Qwen-VL, and VGGT use `mindview_metrics`.
-Copy the shared template and fill the extracted dataset roots, interpreter paths,
-model assets, and checkpoint paths:
+For BAGEL-SFT, follow these two setup steps once. They use separate environments
+because BAGEL and the Qwen judge need different versions of Transformers.
+
+1. [Install BAGEL and download the base model and SFT weights](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
+2. [Install the scoring tools and download the four metric checkpoints](evaluation/benchmarker_metrics/README.md#installation).
+
+The [configuration template](config.env.example) uses the paths in those guides.
+Copy it once and adjust the paths for your installation. In a new shell,
+repeat the `export` from the repository root.
 
 ```bash
-cp config.env.example config.env
+cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
-bash evaluation/run.sh check
 ```
 
-`config.env` is ignored by Git and loaded only when explicitly selected.
-Its assignments override exported values; unset `CONFIG_FILE` for export-only
-configuration. The [model resources](evaluation/benchmark_runner/README.md#obtain-generation-resources)
-and [metric checkpoints](evaluation/benchmarker_metrics/README.md#obtain-metric-checkpoints)
-guides give official sources and fixed revisions.
+**Already have a config?** The copy command keeps it. Values in `config.env`
+override command-line environment variables. For the examples below, leave
+the input, protocol and output overrides commented as in the template.
 
-To evaluate the **official 1,500 C6 cases**, put these settings into `config.env`
-with your model and dataset paths:
+### Run C6
 
-```bash
-INPUT_JSON="$PWD/resources/MindView-Bench/data/test.jsonl"
-VGGT_CANONICAL_JSON="$PWD/evaluation/data/merged_dataset_final.jsonl"
-REPORT_PROTOCOL=selected
-GENERATION_ROOT="$PWD/outputs/official_c6/generations"
-METRICS_ROOT="$PWD/outputs/official_c6/metrics"
-REPORT_ROOT="$PWD/outputs/official_c6/reports"
-```
+Start with [ten cases](evaluation/README.md#reproducible-ten-example-smoke-test)
+to check your setup. For the full 1,500-case evaluation, run the following command.
 
 ```bash
-# BAGEL-SFT generation, metrics, and report.
+INPUT_JSON="$PWD/resources/MindView-Bench/data/test.jsonl" \
+VGGT_CANONICAL_JSON="$PWD/evaluation/data/merged_dataset_final.jsonl" \
+REPORT_PROTOCOL=selected OUTPUTS_ROOT="$PWD/outputs/official_c6" \
 bash evaluation/run.sh all bagel-sft-final
 ```
 
-For the full context-scaling experiment, use the bundled
-`evaluation/data/merged_dataset_final.jsonl`, `REPORT_PROTOCOL=paper`, and separate
-output directories.
+Read `outputs/official_c6/reports/scores_by_model.csv` for the overall score.
+Each task has equal weight. **Avg6** averages DINO-I, Semantic, Spatial,
+Quality, VGGT-RScore and VGGT-TScore.
 
-### Evaluate your own model
+The [context study](evaluation/README.md#run-existing-models) compares BAGEL and
+BAGEL-SFT at three, six and ten views.
 
-Generate one **512 × 512 RGB PNG named `<sample_id>.png`** for each chosen frozen
-record, preserving its context order and instruction. Keep the target out of
-model inputs. Import that folder with `evaluation/import_predictions.py`, then
-run the normal metrics and report stages. The [format and import example](evaluation/README.md#evaluate-images-generated-outside-this-repository)
-explains the metadata contract, source GT/context resolution, and custom method IDs.
+## 🧠 Train BAGEL-SFT
 
-The six primary scores are **DINO-I, Semantic, Spatial, Quality, VGGT-RScore,
-and VGGT-TScore**. Average examples within tasks, then equally average the seven
-task means; **Overall / Avg6** averages the six scores. CLIP-I is auxiliary.
-The frozen Qwen judge sees target/prediction for Semantic/Spatial and prediction
-alone for Quality. VGGT always uses the same ten source references plus GT and
-prediction; sensor depth calibrates translation to metres.
-
-## 🧠 BAGEL-SFT: reproduce training
-
-Download the [frozen Train snapshot and pinned BAGEL assets](sft/README.md), then
-configure `TRAINING_JSONL`, the three RGB roots, and `BAGEL_MODEL_PATH`.
-The release recipe uses **20,000 shot-6 records, eight GPUs, 10,000 updates,
-AdamW, learning rate 1e-5 → 1e-6, 200 warmup steps, and EMA 0.9995**.
-
-```bash
-bash sft/run.sh
-```
-
-The [complete recipe table](sft/README.md) fixes transforms, optimizer, losses,
-packing/token budgets, seeds, accumulation, and frozen/trainable components.
-The launcher validates the data checksum and scene separation before training;
-use its release defaults to reproduce the recipe. The final full training
-checkpoint is `checkpoints/0009999/`; the published BF16 EMA is an inference
-export and does not contain optimizer/scheduler state for exact continuation.
-Point `BAGEL_SFT_FINAL_CHECKPOINT` at the published or locally trained
-`ema.safetensors` for all generation and understanding evaluations.
+Follow the [training guide](sft/README.md) to download MindView-Train and
+check the input images before launching the eight-GPU run. The model trains
+for 10,000 updates. For evaluation alone, use the published EMA weights.
 
 ## 🧩 Three spatial-understanding benchmarks
 
-Prepare the [pinned official datasets and environment](understanding/README.md),
-then run BAGEL-SFT with the same base assets and EMA checkpoint:
+The [understanding guide](understanding/README.md) covers the three datasets,
+a CPU data check and the command to score all 2,350 responses.
 
-```bash
-bash understanding/run.sh all
-```
+## 🔔 Release checklist
 
-Before the GPU run, an optional CPU-only preflight can validate the pinned data:
-
-```bash
-bash understanding/run.sh all --prepare-only
-```
-
-The sequence is **SAT-v2: 150 questions in both option orders / 300 inferences;
-MMSI-Bench Vanilla: 1,000; MindCube-Tiny raw QA: 1,050**. Greedy decoding,
-no thinking, BF16, original image transforms, and the official scoring protocols
-are retained. Individual benchmark commands and result files are documented in
-[understanding](understanding/README.md). Explicit diagnostic limits are marked
-partial and kept separate from full results.
+- [x] MindView-Bench and MindView-Train
+- [x] BAGEL-SFT training code and inference weights
+- [x] Image generation, scoring and spatial understanding
+- [ ] MindCue (training-free view selection, code pending)
 
 ## 📄 Validation and licenses
 
-Each workflow includes CPU tests. Configuration checks and small fixture tests do
-not replace actual GPU generation or training validation.
-Run workflow tests separately to isolate their model-runtime imports:
+Each guide includes CPU tests for its workflow. GPU inference and training
+require the corresponding models and data.
 
-```bash
-(cd evaluation && python -m pytest)
-(cd sft && python -m pytest)
-python -m unittest discover -s understanding/tests
-```
-
-This repository retains the root [MIT license](LICENSE), bundled
-[BAGEL license](sft/LICENSE), [VGGT license](vggt/LICENSE.txt), and
-[DreamOmni2 notice](evaluation/third_party/dreamomni2/NOTICE.md).
-Datasets and externally downloaded models retain their own terms.
+The repository uses the [MIT license](LICENSE). See the licenses for
+[BAGEL](sft/LICENSE), [understanding](understanding/LICENSE) and
+[VGGT](vggt/LICENSE.txt) and the [DreamOmni2 notice](evaluation/third_party/dreamomni2/NOTICE.md).
+Datasets and downloaded weights have their own terms.
 
 ## 🔗 Citation
 

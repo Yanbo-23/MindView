@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Local model workers shard samples across visible GPUs; API workers use CPU.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../env.sh"
 
@@ -75,11 +74,7 @@ done
 cd "${SCRIPT_DIR}"
 export PYTHONPATH="${SCRIPT_DIR}:${PYTHONPATH:-}"
 
-# ========================= 5. GPU args =======================================
-# Important:
-# In Slurm, CUDA_VISIBLE_DEVICES may be something like 6,7.
-# benchmark.run launches one worker per GPU and sets CUDA_VISIBLE_DEVICES
-# inside each worker. Therefore we must pass the Slurm-assigned ids to --gpus.
+# Each worker sets CUDA_VISIBLE_DEVICES, so pass the original device IDs.
 GPU_ARGS=(
   --num_gpus "${NUM_GPUS}"
 )
@@ -91,8 +86,7 @@ if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   VISIBLE_GPU_COUNT="${#VISIBLE_GPU_ARRAY[@]}"
 
   if [[ "${VISIBLE_GPU_COUNT}" -ne "${NUM_GPUS}" ]]; then
-    echo "[Warning] NUM_GPUS=${NUM_GPUS}, but CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES} has ${VISIBLE_GPU_COUNT} entries."
-    echo "[Warning] Reset NUM_GPUS to ${VISIBLE_GPU_COUNT} to match Slurm allocation."
+    echo "[Warning] Using ${VISIBLE_GPU_COUNT} GPUs from CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES} instead of NUM_GPUS=${NUM_GPUS}."
     NUM_GPUS="${VISIBLE_GPU_COUNT}"
     GPU_ARGS=(
       --num_gpus "${NUM_GPUS}"
@@ -105,7 +99,6 @@ else
   GPU_INFO="CUDA_VISIBLE_DEVICES is unset; benchmark.run will use cuda:0..cuda:$((NUM_GPUS - 1))"
 fi
 
-# ========================= 6. Common args ====================================
 COMMON_ARGS=(
   --input_json "${INPUT_JSON}"
   --scannet_root "${SCANNET_ROOT}"
@@ -168,8 +161,7 @@ run_with_python() {
 
 check_api_key() {
   if [[ -z "${!API_KEY_ENV:-}" ]]; then
-    echo "[Error] Environment variable ${API_KEY_ENV} is not set."
-    echo "        Please run: export ${API_KEY_ENV}=your_api_key"
+    echo "[Error] Export ${API_KEY_ENV} before running this API model."
     exit 1
   fi
 }
@@ -210,17 +202,12 @@ fi
 if should_run_model "nanobanna-pro" || should_run_model "nano-banana"; then
   [[ -n "${API_BASE_URL}" ]] || { echo "[Error] Gemini adapters require API_BASE_URL for an OpenAI-compatible image gateway." >&2; exit 1; }
 fi
+echo "[Config] RUN_MODELS=${RUN_MODELS} SEED=${SEED} OVERWRITE=${OVERWRITE}" \
+     "SKIP_COMPLETED=${SKIP_COMPLETED} ALLOW_VARIABLE_CONTEXTS=${ALLOW_VARIABLE_CONTEXTS}"
 if should_run_model "dummy"; then
   run_with_env "${PYTHON_BIN}" dummy api --model dummy --run_name "dummy_${RUN_TAG}"
 fi
 
-# ========================= 7. Run models sequentially =========================
-echo "[Config] RUN_MODELS=${RUN_MODELS}"
-echo "[Config] SEED=${SEED}"
-echo "[Config] OVERWRITE=${OVERWRITE}, SKIP_COMPLETED=${SKIP_COMPLETED}"
-echo "[Config] ALLOW_VARIABLE_CONTEXTS=${ALLOW_VARIABLE_CONTEXTS}"
-
-# 7.1 BAGEL
 BAGEL_ARGS=(
   --model bagel
   --run_name "bagel_${RUN_TAG}"
@@ -248,11 +235,8 @@ fi
 
 if should_run_model "bagel"; then
   run_with_env "${BAGEL_PYTHON}" "bagel" gpu "${BAGEL_ARGS[@]}"
-else
-  echo "[Skip] model=bagel"
 fi
 
-# 7.2 FLUX2
 FLUX_ARGS=(
   --model flux2
   --run_name "flux2_${RUN_TAG}"
@@ -271,11 +255,8 @@ fi
 
 if should_run_model "flux2"; then
   run_with_env "${FLUX_PYTHON}" "flux2" gpu "${FLUX_ARGS[@]}"
-else
-  echo "[Skip] model=flux2"
 fi
 
-# 7.2a Qwen-Image-Edit-2511: use its configured Python runtime.
 QWEN_ARGS=(
   --model qwen-image-edit-2511
   --run_name "qwen-image-edit-2511_${RUN_TAG}"
@@ -286,11 +267,8 @@ QWEN_ARGS=(
 
 if should_run_model "qwen-image-edit-2511"; then
   run_with_python "${QWEN_PYTHON}" "qwen-image-edit-2511" "${QWEN_ARGS[@]}"
-else
-  echo "[Skip] model=qwen-image-edit-2511"
 fi
 
-# 7.2b SenseNova-U1.5: use its configured Python runtime
 SENSENOVA_U15_ARGS=(
   --model sensenova-u1.5
   --run_name "sensenova-u1.5_${RUN_TAG}"
@@ -302,11 +280,8 @@ SENSENOVA_U15_ARGS=(
 
 if should_run_model "sensenova-u1.5"; then
   run_with_python "${SENSENOVA_PYTHON}" "sensenova-u1.5" "${SENSENOVA_U15_ARGS[@]}"
-else
-  echo "[Skip] model=sensenova-u1.5"
 fi
 
-# 7.2c SenseNova-U1: use the same configured Python runtime
 SENSENOVA_U1_ARGS=(
   --model sensenova-u1
   --run_name "sensenova-u1_${RUN_TAG}"
@@ -318,11 +293,8 @@ SENSENOVA_U1_ARGS=(
 
 if should_run_model "sensenova-u1"; then
   run_with_python "${SENSENOVA_PYTHON}" "sensenova-u1" "${SENSENOVA_U1_ARGS[@]}"
-else
-  echo "[Skip] model=sensenova-u1"
 fi
 
-# 7.3 nanobanna-pro: uses API_PYTHON
 if should_run_model "nanobanna-pro"; then
   check_api_key
 
@@ -333,11 +305,8 @@ if should_run_model "nanobanna-pro"; then
     --base_url "${API_BASE_URL}" \
     --api_key_env "${API_KEY_ENV}" \
     --temperature 1.0
-else
-  echo "[Skip] model=nanobanna-pro"
 fi
 
-# 7.3a Nano Banana: same API path as Nano Banana Pro, with the official stable model ID
 if should_run_model "nano-banana"; then
   check_api_key
 
@@ -348,11 +317,8 @@ if should_run_model "nano-banana"; then
     --base_url "${API_BASE_URL}" \
     --api_key_env "${API_KEY_ENV}" \
     --temperature 1.0
-else
-  echo "[Skip] model=nano-banana"
 fi
 
-# 7.4 gpt-image-2: uses API_PYTHON
 if should_run_model "gpt-image-2"; then
   check_api_key
 
@@ -365,11 +331,8 @@ if should_run_model "gpt-image-2"; then
     --output_size "${GPT_IMAGE_OUTPUT_SIZE}" \
     --quality "${GPT_IMAGE_QUALITY}" \
     --output_format "${GPT_IMAGE_OUTPUT_FORMAT}"
-else
-  echo "[Skip] model=gpt-image-2"
 fi
 
-# 7.4a GPT Image 1.5: same Images Edit request as GPT Image 2, with configurable input fidelity
 if should_run_model "gpt-image-1.5"; then
   check_api_key
 
@@ -383,11 +346,8 @@ if should_run_model "gpt-image-1.5"; then
     --quality "${GPT_IMAGE_QUALITY}" \
     --output_format "${GPT_IMAGE_OUTPUT_FORMAT}" \
     --input_fidelity "${GPT_IMAGE_15_INPUT_FIDELITY}"
-else
-  echo "[Skip] model=gpt-image-1.5"
 fi
 
-# 7.5 Emu3.5: use its configured Python runtime.
 EMU3P5_ARGS=(
   --model emu3.5
   --run_name "emu3.5_${RUN_TAG}"
@@ -399,11 +359,8 @@ EMU3P5_ARGS=(
 
 if should_run_model "emu3.5"; then
   run_with_python "${EMU3P5_PYTHON}" "emu3.5" "${EMU3P5_ARGS[@]}"
-else
-  echo "[Skip] model=emu3.5"
 fi
 
-# 7.6 DreamOmni2: direct multi-image input in its isolated Python runtime.
 DREAMOMNI2_ARGS=(
   --model dreamomni2
   --run_name "dreamomni2_${RUN_TAG}"
@@ -414,9 +371,7 @@ DREAMOMNI2_ARGS=(
 
 if should_run_model "dreamomni2"; then
   run_with_python "${DREAMOMNI2_PYTHON}" "dreamomni2" "${DREAMOMNI2_ARGS[@]}"
-else
-  echo "[Skip] model=dreamomni2"
 fi
 
 echo
-echo "All selected models finished. Results are under: ${OUTPUT_ROOT}"
+echo "[Done] Generations saved under ${OUTPUT_ROOT}"

@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Build strictly validated, configuration-driven MindView paper reports.
-
-The raw metric directories are read-only inputs.  Every reported value is
-recomputed from per-sample ``results.json`` files after filtering against the
-canonical benchmark JSONL.  Report tables are declared in a JSON config so new
-models, metrics, aggregations, and table views do not require copying the
-scoring logic.
-"""
+"""Check per-sample scores against the benchmark and aggregate them by task."""
 
 from __future__ import annotations
 
@@ -34,7 +27,7 @@ DEFAULT_OUTPUT = SCRIPT_DIR.parents[1] / "outputs/reports"
 
 
 class ReportError(RuntimeError):
-    """Raised when a paper value cannot be proven valid and comparable."""
+    """A score or report setting failed validation."""
 
 
 def sha256_bytes(payload: bytes) -> str:
@@ -923,29 +916,27 @@ def write_csv(
 
 
 def report_readme(models: Sequence[str], num_samples: int, score_names: Sequence[str]) -> str:
-    return f"""# MindView final metric report
+    return f"""# MindView scores
 
-This directory is generated from the canonical benchmark JSONL and per-sample
-metric `results.json` files.  It contains {len(models)} models x {num_samples}
-final samples.  Raw metric outputs are never modified.
+| Run | Details |
+| --- | --- |
+| Models ({len(models)}) | {', '.join(models)} |
+| Records per model | {num_samples} |
+| Score fields | {', '.join(score_names)} |
 
-## Official aggregation
+## Reading the tables
 
-For every model, shot, task, and metric, samples are averaged within the task.
-The shot-level score then averages all configured task means with equal weight.
-The cross-shot model score averages C3, C6, and C10 with equal weight.
-Composite scores are calculated from the full-precision metric means according
-to `metric_report_config.json`; ranking is performed before display rounding.
+Samples carry equal weight within each task. For each view count, we average
+the task means. The full study then averages C3, C6 and C10 equally.
+Subset reports use only the tasks and view counts present in the input.
 
-Reported score fields: {', '.join(score_names)}.
+DINO-I is the cosine similarity multiplied by 100 without clipping. We average
+VGGT-RScore and VGGT-TScore after converting each sample's error to a score.
+See `metric_report_config.json` for the composite scores.
 
-`DINO-I (x100)` is cosine similarity multiplied by 100 and is not clipped.
-VGGT-RScore and VGGT-TScore are the stored per-sample normalized scores; they
-are averaged directly rather than reconstructed from averaged raw errors.
-
-Files ending in `.paper.csv` are rounded for typesetting.  The corresponding
-`.csv` and `.json` files retain full numeric precision and are authoritative.
-`report_manifest.json` records every source and generated-file SHA-256 digest.
+Use the full-precision CSV or JSON tables for comparisons. The `.paper.csv`
+copies round scores after ranking. `report_manifest.json` lists the input and
+output checksums.
 """
 
 
@@ -1086,7 +1077,7 @@ def atomic_publish(staging: Path, output_dir: Path, overwrite: bool) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Strictly validate final per-sample metrics and build task-macro paper reports."
+        description="Check per-sample metrics and report scores averaged across tasks."
     )
     parser.add_argument("--dataset-jsonl", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--metrics-root", type=Path, default=DEFAULT_METRICS_ROOT)
@@ -1094,14 +1085,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(
         "--protocol", choices=("paper", "selected"), default="paper",
-        help="paper validates frozen C3/C6/C10; selected reports the dimensions in --dataset-jsonl.",
+        help="Use paper for all 4,500 records or selected for the cases in --dataset-jsonl.",
     )
     parser.add_argument("--canonical-jsonl", type=Path, default=DEFAULT_DATASET,
-                        help="Frozen benchmark used to verify selected sample identities and C6 cores.")
+                        help="Full benchmark index for checking sample IDs and the six core views.")
     parser.add_argument(
         "--models",
         default="",
-        help="Comma-separated model directory IDs, or 'all'; default follows config discovery.",
+        help="Comma-separated model directory names or 'all'. Defaults to the report config.",
     )
     parser.add_argument(
         "--tables",
@@ -1109,7 +1100,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Comma-separated configured table names, or 'all'.",
     )
     parser.add_argument("--check-only", action="store_true", help="Validate and compute without writing.")
-    parser.add_argument("--overwrite", action="store_true", help="Atomically replace metric_report.")
+    parser.add_argument("--overwrite", action="store_true", help="Replace the report after validation.")
     parser.add_argument(
         "--allow-mixed-config",
         action="store_true",
@@ -1148,7 +1139,7 @@ def validate_selected_identity(records: Sequence[Mapping[str, Any]], canonical: 
 
 def selected_protocol_config(config: Mapping[str, Any], dataset: Path,
                              canonical: Path = DEFAULT_DATASET) -> Dict[str, Any]:
-    """Adapt validation/table dimensions while retaining all six score definitions."""
+    """Limit the report to the tasks and view counts in the selected rows."""
     effective = copy.deepcopy(config)
     records = [json.loads(line) for line in dataset.read_bytes().splitlines()]
     if not records:

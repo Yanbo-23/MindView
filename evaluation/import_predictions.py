@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import sample-ID-named 512px RGB PNG predictions into the metric workflow."""
+"""Import 512 × 512 RGB predictions named <sample_id>.png for scoring."""
 
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def main(argv=None):
     parser.add_argument("--input-jsonl", type=Path, default=Path(os.environ.get("INPUT_JSON", FROZEN_JSONL)))
     parser.add_argument("--canonical-jsonl", type=Path, default=FROZEN_JSONL)
     parser.add_argument("--predictions-dir", type=Path, required=True)
-    parser.add_argument("--model", required=True, help="Method ID used by metrics/report, including custom names")
+    parser.add_argument("--model", required=True, help="Model ID for the metrics and report stages.")
     parser.add_argument("--run-name", default="external")
     parser.add_argument("--generation-root", type=Path,
                         default=Path(os.environ.get("GENERATION_ROOT", HERE.parent / "outputs/generations")))

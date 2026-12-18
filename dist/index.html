@@ -31,6 +31,7 @@
   <body>
     <header class="hero" id="top">
       <div class="hero-inner">
+        <p class="eyebrow">Accepted at ICLR 2027</p>
         <h1>MindView: Benchmarking Generative Multi-View Spatial Intelligence</h1>
         <p class="dek">A benchmark for language-guided target-view generation from partial multi-view observations.</p>
         <div class="hero-actions" aria-label="Project resources">
@@ -87,13 +88,13 @@
 
       <figure class="figure figure-hero">
         <img src="./assets/teaser.png" alt="MindView teaser showing geometry-dominant and semantics-dominant task families, benchmark statistics, and metrics" data-zoomable />
-        <figcaption><strong>MindView.</strong> Seven diagnostic tasks turn partial multi-view observations and a language query into a held-out target-view generation problem.</figcaption>
+        <figcaption><strong>MindView.</strong> Given six photos of a room, can a model show what the camera would see after a 30° turn to the left?</figcaption>
       </figure>
 
       <section class="section" id="overview">
         <h2>Overview</h2>
-        <p>Spatial intelligence is usually evaluated through questions about objects, relations, and viewpoints. MindView asks a complementary generative question: given several RGB observations of the same indoor scene, can a model generate the view requested by language?</p>
-        <p>The model must integrate evidence across views, infer the requested camera position and orientation, and render a consistent image. The target image, target pose, depth, and scene annotations remain sealed until evaluation.</p>
+        <p>MindView tests how well models understand a scene by asking them to generate a new view. The input is a set of RGB photos and an instruction describing where to move or what to face.</p>
+        <p>The model must work out how the photos fit together, infer the camera position and direction, and draw what comes into view. We compare the result with a real photo taken from that viewpoint.</p>
         <div class="stat-strip" aria-label="MindView at a glance">
           <div><strong>1,500</strong><span>benchmark samples</span></div>
           <div><strong>513</strong><span>indoor scenes</span></div>
@@ -104,20 +105,20 @@
 
       <section class="section" id="protocol">
         <h2>Benchmark protocol</h2>
-        <p>MindView separates offline task construction from the model-time interface. Geometry, depth, and annotations are used to validate that a target exists and that the query is well-posed; the generator receives only uncalibrated RGB context views and the language query.</p>
+        <p>We use scene geometry, depth and annotations to check that each instruction identifies a real camera view. The generator sees only the photos and the instruction. We hold back the target photo and camera poses.</p>
         <figure class="figure">
           <img src="./assets/benchmark-overview.png" alt="MindView offline construction and model-time interface" data-zoomable />
-          <figcaption><strong>Figure 1.</strong> The paper's five-stage construction pipeline validates each query and held-out target. At inference, only RGB contexts and the language query are exposed to the generator.</figcaption>
+          <figcaption><strong>Figure 1.</strong> The five steps used to build each example, from source images to a spatial instruction and its target view.</figcaption>
         </figure>
         <figure class="figure figure-small">
           <img src="./assets/statistics.png" alt="MindView dataset statistics across ScanNet, ScanNet++, and ARKitScenes" data-zoomable />
-          <figcaption><strong>Figure 2.</strong> The frozen benchmark contains 1,500 samples from ScanNet, ScanNet++, and ARKitScenes. Counts are shown for the seven task types.</figcaption>
+          <figcaption><strong>Figure 2.</strong> Distribution of the 1,500 cases across seven tasks and three datasets.</figcaption>
         </figure>
       </section>
 
       <section class="section" id="taxonomy">
         <h2>Task taxonomy</h2>
-        <p>The seven tasks form two diagnostic families. Direct viewpoint control tests whether language can move the camera. Scene-grounded viewpoint reasoning first requires locating objects, resolving relations, or interpreting a reference frame.</p>
+        <p>Three tasks specify how to move the camera. The other four require the model to locate objects, reason about their relationships or combine several scene clues.</p>
         <div class="taxonomy-list">
           <div class="taxonomy-family direct">
             <h3>Direct viewpoint control</h3>
@@ -141,7 +142,7 @@
 
       <section class="section" id="evaluation">
         <h2>Evaluation</h2>
-        <p>Generated views are scored against the sealed real target. The six primary components cover content fidelity, language-relevant scene agreement, image quality, and target-view geometry. Scores are averaged within tasks and then equally across the seven tasks.</p>
+        <p>We average scores within each task and give all seven tasks equal weight. The overall score is the mean of the six metrics below. The quality judge sees only the generated image.</p>
         <div class="metric-table-wrap">
           <table class="metric-table">
             <thead><tr><th>Component</th><th>What it measures</th><th>Evaluator</th></tr></thead>
@@ -155,14 +156,14 @@
             </tbody>
           </table>
         </div>
-        <p class="note"><strong>Auxiliary metric.</strong> CLIP-I is retained for comparison, but it is outside the six-component Overall score. All primary scores are higher-is-better.</p>
+        <p class="note"><strong>Auxiliary metric.</strong> We report CLIP-I separately. Higher values are better for all six primary metrics.</p>
         <figure class="figure">
           <img src="./assets/baseline-qualitative.png" alt="Complete qualitative comparison across all seven MindView tasks" data-zoomable />
-          <figcaption><strong>Figure 3.</strong> Complete qualitative comparison from the paper appendix across all seven MindView tasks. Each row shows the input context, ground-truth target, and generated views.</figcaption>
+          <figcaption><strong>Figure 3.</strong> Each row shows the input photos, real target and generated views for one task.</figcaption>
         </figure>
         <figure class="figure">
           <img src="./assets/context-budget.png" alt="MindView nested context conditions and training evidence" data-zoomable />
-          <figcaption><strong>Figure 4.</strong> The paper's nested C3/C6/C10 context analysis and the separate BAGEL-SFT comparison. More observations increase target coverage but do not guarantee a higher generation score.</figcaption>
+          <figcaption><strong>Figure 4.</strong> The same cases with three, six and ten input views. Extra views reveal more of the target scene, but generation scores do not always improve.</figcaption>
         </figure>
         <div class="findings">
           <div><strong>57.9</strong><span>GPT-Image-2 Overall</span></div>
@@ -174,17 +175,17 @@
 
       <section class="section" id="release">
         <h2>Release</h2>
-        <p>MindView is released as a reproducible benchmark and evaluation package. The public artifacts below correspond to the frozen data, training recipe, inference checkpoint, and metric pipeline used by the project.</p>
+        <p>To evaluate BAGEL-SFT, start with MindView-Bench, the model weights and the evaluation code. You only need MindView-Train for fine-tuning.</p>
         <div class="release-list">
-          <a href="https://huggingface.co/datasets/wangyanbo/MindView-Bench" target="_blank" rel="noreferrer"><span>MindView-Bench</span><small>Frozen benchmark metadata, RGB/depth resources, and evaluation records ↗</small></a>
-          <a href="https://huggingface.co/datasets/wangyanbo/MindView-Train" target="_blank" rel="noreferrer"><span>MindView-Train</span><small>Target-view generation training data and the released recipe ↗</small></a>
-          <a href="https://huggingface.co/wangyanbo/MindView-BAGEL-SFT" target="_blank" rel="noreferrer"><span>MindView-BAGEL-SFT</span><small>Published BAGEL-SFT EMA checkpoint for inference and evaluation ↗</small></a>
-          <a href="https://github.com/Yanbo-23/MindView/tree/main/evaluation" target="_blank" rel="noreferrer"><span>Evaluation code</span><small>Generation, metrics, report building, and reproducibility checks ↗</small></a>
-          <a href="https://github.com/Yanbo-23/MindView/tree/main/understanding" target="_blank" rel="noreferrer"><span>Spatial-understanding transfer</span><small>SAT-v2, MMSI-Bench, and MindCube-Tiny evaluation entry points ↗</small></a>
+          <a href="https://huggingface.co/datasets/wangyanbo/MindView-Bench" target="_blank" rel="noreferrer"><span>MindView-Bench</span><small>1,500 cases with RGB images and depth maps ↗</small></a>
+          <a href="https://huggingface.co/datasets/wangyanbo/MindView-Train" target="_blank" rel="noreferrer"><span>MindView-Train</span><small>20,000 six-view training examples ↗</small></a>
+          <a href="https://huggingface.co/wangyanbo/MindView-BAGEL-SFT" target="_blank" rel="noreferrer"><span>MindView-BAGEL-SFT</span><small>BF16 EMA weights for inference ↗</small></a>
+          <a href="https://github.com/Yanbo-23/MindView/tree/main/evaluation" target="_blank" rel="noreferrer"><span>Evaluation code</span><small>Generate views, score predictions and compare models ↗</small></a>
+          <a href="https://github.com/Yanbo-23/MindView/tree/main/understanding" target="_blank" rel="noreferrer"><span>Spatial-understanding transfer</span><small>Evaluate on SAT-v2, MMSI-Bench and MindCube-Tiny ↗</small></a>
           <a href="https://arxiv.org/abs/2610.28622" target="_blank" rel="noreferrer"><span>Paper</span><small>arXiv abstract, HTML, and citation metadata ↗</small></a>
           <a href="https://arxiv.org/pdf/2610.28622" target="_blank" rel="noreferrer"><span>PDF</span><small>Download the paper from arXiv ↗</small></a>
         </div>
-        <p class="release-status"><strong>Release status.</strong> The benchmark, evaluation pipeline, training data, and BAGEL-SFT checkpoint are available. The training-free MindCue strategy is described in the paper but is not part of the open-source code release.</p>
+        <p class="release-status"><strong>MindCue.</strong> The paper describes this training-free view selection method. Its code is not yet available.</p>
       </section>
 
       <section class="section" id="citation">

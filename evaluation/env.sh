@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared paths and optional explicit configuration; never reads shell startup files.
+# Load the config once so child scripts inherit the same paths after changing directories.
 EVALUATION_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${EVALUATION_ROOT}/.." && pwd)"
 if [[ "${SKIP_CONFIG:-0}" != "1" && -n "${CONFIG_FILE:-}" && "${EVALUATION_CONFIG_LOADED:-}" != "${CONFIG_FILE}" ]]; then

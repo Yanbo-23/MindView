@@ -1,4 +1,4 @@
-"""Recompute and summarize the three fixed understanding benchmark scores on CPU."""
+"""Recompute spatial understanding scores from saved answers on CPU."""
 from __future__ import annotations
 
 import argparse
@@ -220,9 +220,10 @@ def summarize(results_root, *, limit=None):
         lines.append(f"| {name} | {row['status']} | {count} | {score} |")
     sat = rows["sat-v2"]
     if "both_order_accuracy_percent" in sat:
-        lines += ["", f"SAT-v2 both-order accuracy: {sat['both_order_accuracy_percent']:.2f}%; strict accuracy: {sat['strict_accuracy_percent']:.2f}%."]
+        lines += ["", f"SAT-v2 accuracy was {sat['both_order_accuracy_percent']:.2f}% with both orders correct "
+                  f"and {sat['strict_accuracy_percent']:.2f}% with strict parsing."]
     if limit is not None:
-        lines += ["", f"Source-question limit: {limit}. These are explicitly partial runs."]
+        lines += ["", f"Partial results cover up to {limit} source questions per benchmark."]
     for name, row in rows.items():
         if "error" in row:
             lines += ["", f"{name}: {row['error']}"]

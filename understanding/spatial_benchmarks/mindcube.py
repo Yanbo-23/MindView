@@ -10,9 +10,8 @@ Official sources are pinned to MindCube commit
 * basic accuracy and translation filtering:
   https://github.com/mll-lab-nu/MindCube/blob/b8b7062adf6d3e49d588a7d014a0a787553d09ec/src/evaluation/core/base_metrics.py
 
-The adapter intentionally preserves the released extractor's quirks.  In
-particular, the final occurrence of ``([A-E])\\.`` anywhere in the response has
-the highest priority, even over an ``<answer>`` tag.
+The parser takes the last option letter followed by a period, even when an
+``<Answer>`` tag contains a different choice.
 """
 
 from __future__ import annotations
@@ -77,9 +76,7 @@ def sha256_file(path: Path, chunk_size: int = 8 * 1024 * 1024) -> str:
 def build_mindcube_raw_qa_prompt(question: str) -> str:
     """Reproduce ``RawQATemplate.generate_prompt`` byte-for-byte."""
 
-    # The background already ends in ``\n`` and the official implementation
-    # joins it to the question with another ``\n``.  The blank line is part of
-    # the protocol and must not be normalized away.
+    # The template adds a second newline after the background. Keep the blank line.
     return "\n".join([MINDCUBE_RAW_QA_BACKGROUND, MINDCUBE_QUESTION_HEADER + question])
 
 
@@ -121,7 +118,7 @@ def clean_mindcube_response(response: str) -> str:
 
 
 def parse_mindcube_official_answer(text: str | None) -> tuple[str | None, str]:
-    """Mirror the released ``extract_answer`` regex priority exactly."""
+    """Apply the MindCube answer patterns in priority order."""
 
     if not text:
         return None, "empty"
@@ -495,8 +492,7 @@ class MindCubeAdapter(BenchmarkAdapter):
             verify_images=False,
         )
         if isinstance(self._dataset_identity.get("validation"), Mapping):
-            # ``from_args`` performs the expensive Pillow verification once on
-            # rank 0 and broadcasts this complete report to every rank.
+            # Rank 0 checks the images once and shares the report with all ranks.
             self._validation = dict(self._dataset_identity["validation"])
 
         if limit is not None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select a reproducible C6 smoke-test subset without changing frozen records."""
+"""Sample C6 cases by seed and keep the original row order."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def sha256(payload: bytes) -> str:
 
 
 def read_frozen_source(source: Path):
-    """Accept the bundled canonical index or a byte-identical downloaded copy."""
+    """Check the source index against the release checksum and row count."""
     payload = source.read_bytes()
     release = json.loads((HERE / "data/manifest.json").read_text())
     if sha256(payload) != release["sha256"]:
@@ -79,14 +79,14 @@ def main(argv=None):
     parser.add_argument("--output-jsonl", type=Path, required=True)
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--dry-run", action="store_true", help="Print the exact plan and write nothing")
+    parser.add_argument("--dry-run", action="store_true", help="Preview IDs and task counts without writing files.")
     args = parser.parse_args(argv)
     output, manifest, subset, manifest_bytes, metadata = plan(
         args.source_jsonl, args.output_jsonl, args.count, args.seed)
     reused = output.exists()
     if not args.dry_run and not reused:
         output.parent.mkdir(parents=True, exist_ok=True)
-        # Exclusive creation also refuses an output created after preflight.
+        # Another process may have created the files since the check.
         with output.open("xb") as handle:
             handle.write(subset)
         with manifest.open("xb") as handle:

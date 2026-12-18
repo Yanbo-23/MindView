@@ -1,19 +1,18 @@
-# VGGT inference runtime
+# VGGT for MindView
 
-This directory contains the VGGT model, heads, layers, and image/pose utilities
-used by MindView's geometric metrics. The metric implementation is
-in `evaluation/benchmarker_metrics/`; VGGT itself is a shared dependency.
+MindView uses VGGT to estimate camera rotation and translation from the
+reference views, target photo and prediction. See the
+[scoring guide](../evaluation/benchmarker_metrics/README.md#how-scores-are-computed)
+for the two scores.
 
-Install it into the environment selected by `VGGT_PYTHON`:
+Follow the [metrics setup](../evaluation/benchmarker_metrics/README.md#installation)
+to install PyTorch, torchvision, OpenCV and this package together.
+If the dependencies are already installed, run this from the repository root.
 
 ```bash
-python -m pip install -e vggt
+.venv/metrics/bin/python -m pip install --no-deps -e vggt
 ```
 
-Install matching CUDA-compatible PyTorch and torchvision builds for that
-environment separately; image preprocessing imports torchvision.
-Model weights are external inputs; configure the model asset variables
-documented in the evaluation workflow. Upstream demos, example
-images, and VGGT training are outside this release.
-
-The original [VGGT license](LICENSE.txt) is retained.
+Set `VGGT_PYTHON` to the metrics interpreter and `VGGT_MODEL_PATH` to the
+[checkpoint directory](../evaluation/benchmarker_metrics/README.md#obtain-metric-checkpoints).
+The [VGGT license](LICENSE.txt) applies to the model code.

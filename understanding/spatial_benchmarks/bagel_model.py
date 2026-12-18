@@ -30,7 +30,7 @@ def _sha256_small_file(path: Path) -> str:
 
 
 def _sampled_file_sha256(path: Path, chunk_size: int = 4 * 1024 * 1024) -> str:
-    """Bind resume metadata to this checkpoint without a full-file reread."""
+    """Sample the start, middle and end of a checkpoint for resume checks."""
 
     size = path.stat().st_size
     offsets = sorted({0, max(0, size // 2), max(0, size - chunk_size)})
@@ -131,12 +131,10 @@ def stream_safetensors_checkpoint(
     device: Any,
     dtype: Any,
 ) -> tuple[str, ...]:
-    """Materialize a meta model one tensor at a time.
+    """Load understanding weights one tensor at a time from a BF16 or FP32 EMA.
 
-    Accept a full BF16 release EMA or an FP32 training EMA. Streaming avoids
-    loading a complete higher-precision checkpoint on CUDA before casting;
-    only understanding parameters are materialized and generation-only keys
-    are reported separately.
+    Return the unused generation keys. Streaming avoids a second model-sized
+    allocation on the GPU while casting FP32 weights.
     """
 
     import inspect
@@ -171,9 +169,8 @@ def stream_safetensors_checkpoint(
             )
             del tensor
 
-    # ``init_empty_weights`` leaves non-persistent buffers on CPU. They are not
-    # present in state_dict(), so the tensor-by-tensor checkpoint loop above
-    # cannot move them. Qwen2 RoPE's inv_freq is one such buffer.
+    # Non-persistent buffers such as RoPE inv_freq are absent from state_dict().
+    # Move them separately after loading the weights.
     model.to(device=device)
     for module in model.modules():
         inv_freq = getattr(module, "inv_freq", None)
@@ -222,8 +219,7 @@ class BagelUnderstandingRunner:
         import torch
         from accelerate import init_empty_weights
 
-        # Generation and training share this runtime; keep its imports lazy
-        # so data preparation and --dry-run need no model dependencies.
+        # Defer model imports so dataset checks can run on CPU.
         if str(SFT_ROOT) not in sys.path:
             sys.path.insert(0, str(SFT_ROOT))
         from data.data_utils import add_special_tokens, pil_img2rgb
@@ -283,9 +279,7 @@ class BagelUnderstandingRunner:
         tokenizer = Qwen2Tokenizer.from_pretrained(str(self.model_path))
         tokenizer, new_token_ids, _ = add_special_tokens(tokenizer)
 
-        # Explicit one-device streaming is essential under torchrun: every
-        # rank owns one complete model and never sees another rank's GPU. It
-        # also avoids an FP32-checkpoint + BF16-model CUDA loading peak.
+        # Each torchrun rank loads a complete model onto its own GPU.
         self.unused_checkpoint_keys = stream_safetensors_checkpoint(
             model,
             self.checkpoint_path,

@@ -2,8 +2,7 @@ mindview_sft:
   dataset_names:
   - mindview_shot6_20k
 
-  # The frozen snapshot contains exactly 20,000 unique shot-6 rows. Its image
-  # contract is center-square crop followed by BAGEL resize.
+  # Both encoders use the same square center crop at different resolutions.
   image_transform_args:
     image_stride: 16
     max_image_size: 512
@@ -20,8 +19,7 @@ mindview_sft:
     scannetpp: "${SCANNETPP_ROOT}"
     arkitscenes: "${ARKITSCENES_ROOT}"
 
-  # Each JSONL row fixes its own shot and contains only that context list.
-  # The loader never resamples or replaces the row-level shot.
+  # Shuffle examples while preserving the six views in each row.
   shuffle_seed: 0
 
   expected_schema_version: mindview_bagel_single_shot_v1
@@ -29,11 +27,9 @@ mindview_sft:
   expected_manifest_sha256: 24d973dc5b2f967d105a6f2a55f46d8f2b0c2d5b262dbd785a60e10ee84627d5
   strict_schema: true
 
-  # BAGEL applies VAE/ViT/text dropout independently. Keep every MindView
-  # reference intact for the first SFT run.
+  # Keep all six views and the instruction at every update.
   enable_condition_dropout: false
 
-  # This is the only dataset group, so mandatory packing is unnecessary.
   is_mandatory: false
   resume_data_status: true
   num_used_data:

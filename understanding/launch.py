@@ -1,4 +1,4 @@
-"""Run the three fixed BAGEL-SFT understanding protocols sequentially."""
+"""Evaluate BAGEL-SFT on SAT-v2, MMSI-Bench and MindCube-Tiny."""
 
 from __future__ import annotations
 
@@ -33,18 +33,24 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("benchmark", nargs="?", choices=("all", *BENCHMARKS), default="all")
     mode = result.add_mutually_exclusive_group()
-    mode.add_argument("--dry-run", action="store_true", help="Print commands without reading data/weights, downloading, or writing")
-    mode.add_argument("--prepare-only", action="store_true", help="Validate data on CPU; do not load model weights or create results")
-    result.add_argument("--allow-download", action="store_true", help="Allow the pinned SAT/MMSI downloads when no local parquet is supplied")
+    mode.add_argument("--dry-run", action="store_true", help="Show commands without opening data or weights.")
+    mode.add_argument("--prepare-only", action="store_true", help="Check datasets on CPU without loading BAGEL.")
+    result.add_argument("--allow-download", action="store_true", help="Fetch SAT-v2 and MMSI if paths are unset.")
     result.add_argument("--model-path", default=env("BAGEL_MODEL_PATH", str(ROOT / "models/BAGEL-7B-MoT")))
-    result.add_argument("--checkpoint-path", default=env("BAGEL_SFT_FINAL_CHECKPOINT"), help="Full BAGEL-SFT EMA; environment: BAGEL_SFT_FINAL_CHECKPOINT")
+    result.add_argument(
+        "--checkpoint-path", default=env("BAGEL_SFT_FINAL_CHECKPOINT"),
+        help="BAGEL-SFT EMA file (BAGEL_SFT_FINAL_CHECKPOINT).",
+    )
     result.add_argument("--output-root", default=env("UNDERSTANDING_OUTPUT_ROOT", str(Path(env("OUTPUTS_ROOT", str(ROOT / "outputs"))) / "understanding")))
     result.add_argument("--sat-parquet", default=env("SAT_V2_PARQUET", ""))
     result.add_argument("--mmsi-parquet", default=env("MMSI_PARQUET", ""))
     result.add_argument("--mindcube-data-root", default=env("MINDCUBE_DATA_ROOT", str(ROOT / "resources/understanding/MindCube/data")))
-    result.add_argument("--limit", type=positive, help="Explicit partial run: cap source questions before SAT's two-order expansion")
+    result.add_argument("--limit", type=positive, help="Cap questions per benchmark. SAT-v2 runs each twice.")
     result.add_argument("--nproc-per-node", type=positive, default=env("UNDERSTANDING_NPROC_PER_NODE", "1"))
-    result.add_argument("--gpus", default=env("CUDA_VISIBLE_DEVICES", env("GPU_LIST")), help="Optional CUDA_VISIBLE_DEVICES override; default one process")
+    result.add_argument(
+        "--gpus", default=env("CUDA_VISIBLE_DEVICES", env("GPU_LIST")),
+        help="Comma-separated GPU IDs. Set --nproc-per-node for multiple workers.",
+    )
     return result
 
 
@@ -62,8 +68,7 @@ def build_plan(args: argparse.Namespace) -> list[dict]:
             command += ["-m", "torch.distributed.run", "--standalone", f"--nproc_per_node={args.nproc_per_node}"]
         command += [str(HERE / "eval_spatial_benchmarks.py"), "--benchmark", name,
                     "--model-path", args.model_path, "--output-dir", str(results_root(args) / name)]
-        # A dry run can show the required checkpoint variable without requiring
-        # any locally installed weight file or reading its header.
+        # Show the missing checkpoint variable in the dry-run command.
         if not args.prepare_only:
             command += ["--checkpoint-path", args.checkpoint_path or "<BAGEL_SFT_FINAL_CHECKPOINT>"]
         if args.prepare_only:

@@ -33,9 +33,9 @@ METRIC_MODULES = {
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Run benchmark metrics over benchmark_runner outputs.")
+    p = argparse.ArgumentParser(description="Score generated views with one metric module.")
     p.add_argument("--metric", required=True, choices=sorted(METRIC_MODULES))
-    p.add_argument("--benchmark_output_root", required=True, help="Output root produced by run_benchmark.sh, e.g. benchmark_runner/outputs")
+    p.add_argument("--benchmark_output_root", required=True, help="Root directory for all generated views.")
     p.add_argument("--scannet_root", default="", help="ScanNet source-frame root")
     p.add_argument("--scannetpp_root", default="", help="ScanNet++ processed-data root")
     p.add_argument("--arkitscenes_root", default="", help="ARKitScenes processed-data root")
@@ -50,21 +50,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max_samples", type=int, default=-1)
     p.add_argument("--image_size", type=int, default=512)
     p.add_argument("--num_gpus", type=int, default=1)
-    p.add_argument("--gpus", default="", help="e.g. 0,1,2,3; in Slurm pass CUDA_VISIBLE_DEVICES")
+    p.add_argument("--gpus", default="", help="Comma-separated device IDs from CUDA_VISIBLE_DEVICES.")
     p.add_argument("--rank", type=int, default=-1)
     p.add_argument("--world_size", type=int, default=1)
     p.add_argument("--overwrite", action="store_true")
     p.add_argument(
         "--skip_completed",
         action="store_true",
-        help=(
-            "Reuse only successful rows whose input bytes and metric "
-            "configuration signatures exactly match the current evaluation."
-        ),
+        help="Reuse successful scores when the input bytes and metric settings match.",
     )
     p.add_argument("--save_pairs", action="store_true", help="Save discovered eval pairs before sharding.")
 
-    # Add metric-specific args. Argparse allows all args even when metric differs.
     clip_dino.add_args(p)
     qwen_vl.add_args(p)
     vggt_geometry.add_args(p)
@@ -255,7 +251,7 @@ def _load_vggt_common_references(source: str) -> Tuple[Dict[tuple, Dict[str, Any
 
 
 def _load_vggt_canonical_references(args) -> Tuple[Dict[tuple, Dict[str, Any]], str, str]:
-    """Resolve frozen C10 inputs independently of generated baseline artifacts."""
+    """Look up ten reference views per case in the benchmark index."""
     source = Path(args.vggt_canonical_json).expanduser().resolve()
     payload = source.read_bytes()
     references = {}
@@ -309,16 +305,13 @@ def _apply_vggt_common_reference(pairs: List[EvalPair], args) -> None:
     for pair in pairs:
         reference = references[_semantic_key_from_pair(pair)]
         pair.context_source_paths = list(reference["context_source_paths"])
-        # Canonical JSONL supplies frame identities, not a replacement encoding
-        # of the saved GT. Retain the evaluated run's identical GT preprocessing.
+        # The index supplies frame IDs. Keep the target crop saved by the generator.
         if not canonical:
             pair.gt_path = reference["gt_path"]
         if reference["context_vis_path"]:
             pair.context_vis_path = reference["context_vis_path"]
 
-        # Metric depth calibration reads the source RGB from raw_record, so this
-        # must follow the same common GT. Prediction fields are intentionally
-        # untouched: only reference inputs may change in this opt-in mode.
+        # Depth calibration uses the original target path in raw_record.
         pair.raw_record["ground_truth"] = copy.deepcopy(reference["ground_truth"])
         pair.raw_record["ground_truth"]["image_path"] = pair.gt_path
         pair.raw_record["gt_image"] = pair.gt_path
@@ -337,9 +330,7 @@ def _apply_vggt_common_reference(pairs: List[EvalPair], args) -> None:
 
 
 def _discover_for_metric(args, require_contexts: bool):
-    # VGGT must use identical evaluation contexts for C3/C6/C10. Discover all
-    # shots first so even a C3-only run can borrow the matching maximum-shot
-    # contexts; requested-shot filtering is applied afterwards.
+    # Find the matching C10 views before filtering down to the requested shots.
     pairs = discover_eval_pairs(
         output_root=args.benchmark_output_root,
         models=args.models,
@@ -434,8 +425,7 @@ def _run_metric(args, module, metric_name: str, metric_keys, metric_dir: Path) -
         for row in reused:
             append_jsonl(shard_path, row)
 
-    # Avoid loading a large metric model when every current sample is a strict
-    # content/configuration cache hit.
+    # Skip model loading when every score is cached.
     if pending:
         module.run_worker(args, pending)
 

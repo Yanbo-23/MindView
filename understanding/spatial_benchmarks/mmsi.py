@@ -1,17 +1,14 @@
-"""MMSI-Bench adapter matching the released official evaluation protocol.
+"""MMSI-Bench Vanilla and Circular evaluation.
 
-Official sources pinned by this adapter:
+Sources
 
 * Dataset: https://huggingface.co/datasets/RunsenXu/MMSI-Bench
 * Evaluation code:
   https://github.com/InternRobotics/MMSI-Bench/blob/main/vlmeval/dataset/mmsi_bench.py
 
-The Vanilla protocol evaluates the 1,000 original four-choice questions.  The
-Circular protocol uses the official ``ABCD, BCDA, CDAB, DABC`` option orders
-and counts a source question as correct only when all four variants are
-correct.  MMSI's released, case-sensitive regular-expression extractor is the
-primary and only answer extractor here; no ground truth is exposed to an
-auxiliary answer-extraction LLM.
+Vanilla scores 1,000 four-choice questions. Circular requires all four orders
+(``ABCD, BCDA, CDAB, DABC``) to be correct. Both use the same case-sensitive
+answer parser.
 """
 
 from __future__ import annotations
@@ -87,8 +84,7 @@ OFFICIAL_CATEGORY_MAP = {
     "Positional Relationship (Obj.–Reg.)": "位置关系 object-scene",
     "Positional Relationship (Obj.–Obj.)": "位置关系 object-object",
 }
-# This is the first-occurrence order produced by pandas ``unique()`` on the
-# official TSV and therefore matches the released category report ordering.
+# Match the order in which categories first appear in the official TSV.
 OFFICIAL_CATEGORY_ORDER = tuple(OFFICIAL_CATEGORY_MAP.values())
 OFFICIAL_DIFFICULTY_COUNTS = {"easy": 334, "hard": 333, "medium": 333}
 OFFICIAL_ANSWER_COUNTS = {"A": 265, "B": 250, "C": 255, "D": 230}
@@ -208,7 +204,7 @@ def resolve_mmsi_parquet(args: Any, runtime: Any) -> tuple[Path, dict[str, Any]]
 
 
 def load_mmsi_rows(parquet_path: Path) -> tuple[list[dict[str, Any]], list[str]]:
-    """Load official columns without loading the human ``thought`` as model input."""
+    """Load the question, choices, images and scoring fields from Parquet."""
 
     try:
         import pyarrow.parquet as pq
@@ -233,8 +229,7 @@ def load_mmsi_rows(parquet_path: Path) -> tuple[list[dict[str, Any]], list[str]]
             f"MMSI-Bench parquet is missing columns: {sorted(missing)}"
         )
 
-    # ``thought`` is deliberately excluded: it is a human rationale/label-side
-    # annotation and must never enter the BAGEL prompt.
+    # Exclude human reasoning in the thought column from the model inputs.
     table = parquet.read(
         columns=[
             "id",
@@ -276,17 +271,13 @@ def build_mmsi_question_with_options(
 
 
 def build_mmsi_prompt(question: str) -> str:
-    """Append the released MMSI-specific post-prompt verbatim."""
+    """Append the MMSI answer instructions."""
 
     return f"{question}\n{MMSI_POST_PROMPT}"
 
 
 def parse_mmsi_official_answer(response: str) -> tuple[str | None, str]:
-    """Mirror MMSI's released regex extractor for the default model path.
-
-    The official implementation is intentionally case-sensitive and selects
-    the first standalone uppercase A-D after applying its backtick handling.
-    """
+    """Handle backticks, then find the first standalone uppercase letter A–D."""
 
     prediction = str(response)
 

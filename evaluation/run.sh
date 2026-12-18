@@ -6,14 +6,21 @@ phase="${1:-help}"
 (( $# == 0 )) || shift
 if [[ "${phase}" == "help" || "${phase}" == "--help" || "${phase}" == "-h" ]]; then
   cat <<'HELP'
-Usage: bash evaluation/run.sh all|generate|metrics|report|check [MODEL ...]
-  generate  Generate selected methods (default: all configured methods).
-  metrics   Evaluate selected methods with CLIP/DINO, Qwen judge and VGGT.
-  report    Validate complete selected metrics and write the task-macro report.
-  all       Run generate, metrics and report in sequence.
-  check     Check the frozen data, scripts and selected report when metrics exist.
-Configuration: CONFIG_FILE=/absolute/path/config.env, or exported environment variables.
-REPORT_PROTOCOL=selected enables a report over INPUT_JSON.
+Usage: bash evaluation/run.sh PHASE [MODEL ...]
+
+  generate  Save predictions for the selected models.
+  metrics   Score predictions with CLIP, DINO, Qwen and VGGT.
+  report    Check coverage and write scores_by_model.csv and related tables.
+  all       Run generate, metrics and report in order.
+  check     Verify the index and scripts. Validate scores if METRICS_ROOT exists.
+
+Examples
+  bash evaluation/run.sh check
+  CONFIG_FILE="$PWD/config.env" bash evaluation/run.sh all bagel-sft-final
+
+Give a model ID to limit generation. The default includes all 12 models.
+For C6 and subsets, set INPUT_JSON, REPORT_PROTOCOL=selected and
+VGGT_CANONICAL_JSON as shown in evaluation/README.md.
 HELP
   exit 0
 fi
@@ -24,7 +31,7 @@ if [[ "${phase}" == "check" ]]; then
   evaluation_python "${PYTHON_BIN}" "${HERE}/check.py"
   for script in "${HERE}"/*.sh "${HERE}/benchmark_runner"/*.sh "${HERE}/benchmarker_metrics"/*.sh; do bash -n "${script}"; done
   if [[ ! -d "${METRICS_ROOT}" ]]; then
-    echo "[check] no metric outputs yet; run metrics before report validation"
+    echo "[check] No metrics to validate. Run the metrics stage after generation."
     exit 0
   fi
 fi

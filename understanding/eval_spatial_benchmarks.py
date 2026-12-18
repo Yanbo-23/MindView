@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate BAGEL checkpoints on registered spatial-understanding benchmarks.
-
-SAT-v2 examples:
-
-  # One A800
-  CUDA_VISIBLE_DEVICES=0 python understanding/eval_spatial_benchmarks.py \
-    --benchmark sat-v2 \
-    --checkpoint-path /path/to/ema.safetensors \
-    --output-dir /path/to/results
-
-  # Eight A800s; every process owns one complete model and one data shard
-  CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 torchrun \
-    --standalone --nproc_per_node=8 \
-    understanding/eval_spatial_benchmarks.py \
-    --benchmark sat-v2 \
-    --checkpoint-path /path/to/ema.safetensors \
-    --output-dir /path/to/results
-"""
+"""Run one spatial benchmark. Use understanding/run.sh for the full suite."""
 
 from __future__ import annotations
 
@@ -83,25 +66,19 @@ def build_parser(argv: list[str] | None = None) -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         default="",
-        help="Persistent result directory; required unless --prepare-only is used.",
+        help="Results directory. Optional with --prepare-only.",
     )
     parser.add_argument(
         "--limit",
         type=int,
         default=None,
-        help=(
-            "Smoke-test this many source questions before any adapter-specific "
-            "benchmark expansion."
-        ),
+        help="Limit source questions before expanding option orders.",
     )
     parser.add_argument(
         "--max-new-tokens",
         type=int,
         default=None,
-        help=(
-            "Maximum generated answer tokens. The selected adapter's frozen "
-            f"default is {benchmark_spec.default_max_new_tokens}."
-        ),
+        help=f"Maximum answer length in tokens (benchmark default {benchmark_spec.default_max_new_tokens}).",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
@@ -124,7 +101,7 @@ def build_parser(argv: list[str] | None = None) -> argparse.ArgumentParser:
         action="store_true",
         help="Allow a numeric training checkpoint directory without _SUCCESS.",
     )
-    parser.add_argument("--allow-download", action="store_true", help="Explicitly allow downloading pinned benchmark data")
+    parser.add_argument("--allow-download", action="store_true", help="Fetch data if local paths are unset.")
     parser.add_argument(
         "--prepare-only",
         action="store_true",
