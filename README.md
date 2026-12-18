@@ -1,5 +1,6 @@
 <div align="center">
   <h1>MindView: Benchmarking Generative Multi-View Spatial Intelligence</h1>
+  <p><strong>Accepted at ICLR 2027</strong></p>
   <p>
     Yanbo Wang<sup>1,2</sup>, Siqi Luo<sup>3,2</sup>, Siyu Zhang<sup>4,2</sup>,
     Chenming Zhu<sup>5</sup>, Wenzhao Zheng<sup>6</sup>, Qian Yu<sup>2</sup>,
