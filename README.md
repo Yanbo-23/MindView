@@ -28,7 +28,6 @@
 <p align="center">
   <img src="assets/teaser.png" width="960" alt="MindView: seven tasks, six metrics, and representative results" />
 </p>
-<p align="center">Given photos of a room, can a model show what the camera would see after a 30° turn to the left?</p>
 
 ## 🧭 Introduction
 
