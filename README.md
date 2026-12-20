@@ -41,18 +41,7 @@ We compare each prediction with a real photo taken from the requested
 viewpoint. MindView-Bench covers **1,500 cases across 513 scenes** from
 ScanNet, ScanNet++ and ARKitScenes.
 
-## 📁 Where to start
-
-| Goal | Guide |
-| --- | --- |
-| Evaluate BAGEL-SFT on 1,500 cases | [Run MindView-Bench](#download-resources) |
-| Evaluate my own predictions | [Import predictions](evaluation/README.md#evaluate-images-generated-outside-this-repository) |
-| Vary the number of input views | [Context Scaling](evaluation/context_scaling/README.md) |
-| Fine-tune BAGEL on 20,000 examples | [Training](sft/README.md) |
-| Test spatial understanding | [SAT-v2, MMSI-Bench and MindCube-Tiny](understanding/README.md) |
-| Inspect the six scores | [Metrics](evaluation/benchmarker_metrics/README.md) and [VGGT](vggt/README.md) |
-
-## 🚀 Evaluate MindView
+## 🚀 Evaluation
 
 Run the commands from the repository root on Linux with Bash and Python 3.10.
 You can check the benchmark index and preview ten examples
@@ -63,7 +52,7 @@ bash evaluation/run.sh check
 python evaluation/sample_subset.py --output-jsonl outputs/sample10/input.jsonl --dry-run
 ```
 
-### Download resources
+### Download Resources
 
 If `hf` is missing, install the Hugging Face CLI separately from the model
 environments.
@@ -107,7 +96,7 @@ export CONFIG_FILE="$PWD/config.env"
 The copy command keeps any existing config. For a standard run, leave the
 optional input and output settings at their defaults.
 
-### Run evaluation
+### Run Evaluation
 
 After setup, run generation, scoring and reporting with one command.
 
@@ -117,34 +106,36 @@ bash evaluation/run.sh all bagel-sft-final
 
 Read `outputs/evaluation/reports/scores_by_model.csv` for the overall score.
 Each task has equal weight. **Avg6** averages DINO-I, Semantic, Spatial,
-Quality, VGGT-RScore and VGGT-TScore.
+Quality, [VGGT-RScore and VGGT-TScore](vggt/README.md).
 
 For a shorter run, try the [ten-case example](evaluation/README.md#quick-example).
 The [evaluation guide](evaluation/README.md) also shows how to compare models
 and run each stage separately.
 
-## 🧠 Train BAGEL-SFT
+See [Custom Predictions](evaluation/README.md#evaluate-images-generated-outside-this-repository),
+[Evaluation Metrics](evaluation/benchmarker_metrics/README.md#how-scores-are-computed)
+and [Context Scaling](evaluation/context_scaling/README.md).
 
-Follow the [training guide](sft/README.md) to download MindView-Train and
-check the input images before launching the eight-GPU run. The model trains
-for 10,000 updates. For evaluation alone, use the published EMA weights.
+## 🧠 Training
 
-## 🧩 Three spatial-understanding benchmarks
+Follow the [training guide](sft/README.md) to fine-tune BAGEL on the 20,000
+examples in MindView-Train. Training takes 10,000 updates on eight GPUs.
+For evaluation alone, use the published EMA weights.
 
-The [understanding guide](understanding/README.md) covers the three datasets,
-a CPU data check and the command to score all 2,350 responses.
+## 🧩 Spatial Understanding
 
-## 🔔 Release checklist
+Follow the [spatial understanding guide](understanding/README.md) to test
+BAGEL-SFT on SAT-v2, MMSI-Bench and MindCube-Tiny. It includes a CPU data
+check and the command to score all 2,350 responses.
+
+## 🔔 Release Checklist
 
 - [x] MindView-Bench and MindView-Train
 - [x] BAGEL-SFT training code and inference weights
 - [x] Image generation, scoring and spatial understanding
 - [ ] MindCue (training-free view selection, code pending)
 
-## 📄 Validation and licenses
-
-Each guide includes CPU tests for its workflow. GPU inference and training
-require the corresponding models and data.
+## 📄 Licenses
 
 The repository uses the [MIT license](LICENSE). See the licenses for
 [BAGEL](sft/LICENSE), [understanding](understanding/LICENSE) and
