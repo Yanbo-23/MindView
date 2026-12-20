@@ -3,7 +3,7 @@
 Run from the repository root. To score existing images, first
 [import your predictions](../README.md#evaluate-images-generated-outside-this-repository).
 Run both stages with the same configuration and output paths as
-[generation](../README.md#run-existing-models). For a subset, repeat
+[generation](../README.md#2-evaluate-bagel-sft). For a subset, repeat
 `--subset FILE` before each stage.
 
 ```bash
@@ -87,5 +87,5 @@ precision. Files ending in `.paper.csv` round values for display.
   `OVERWRITE=1` and `SKIP_COMPLETED=0` in your config to recompute.
   `REPORT_OVERWRITE=1` replaces an existing report.
 
-See [CPU tests](../README.md#scores-and-validation) for coverage, aggregation,
+See [CPU tests](../advanced.md#validation-and-cpu-tests) for coverage, aggregation,
 shared VGGT references and resume checks.
