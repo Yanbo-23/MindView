@@ -30,7 +30,7 @@ export CONFIG_FILE="$PWD/config.env"
 
 Install the [BAGEL dependencies](../docs/installation.md#bagel) and
 download [both checkpoints](benchmark_runner/README.md#bagel-and-bagel-sft).
-Run all 1,500 cases below or [try ten samples](advanced.md#try-ten-samples).
+Run the following command to generate and score all 1,500 predictions.
 
 ```bash
 bash evaluation/run.sh all bagel-sft-final
@@ -76,5 +76,3 @@ Replace `my-model` with a short name for your method, using no spaces.
 
 **Avg6** averages the [six metrics](benchmarker_metrics/README.md#how-scores-are-computed).
 Each of the seven tasks has equal weight.
-
-See [Advanced evaluation](advanced.md) for subsets, model comparisons and validation.

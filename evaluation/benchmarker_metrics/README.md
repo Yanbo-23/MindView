@@ -86,6 +86,3 @@ precision. Files ending in `.paper.csv` round values for display.
 - Resume checks input bytes, metric code, settings and runtime. Set
   `OVERWRITE=1` and `SKIP_COMPLETED=0` in your config to recompute.
   `REPORT_OVERWRITE=1` replaces an existing report.
-
-See [CPU tests](../advanced.md#validation-and-cpu-tests) for coverage, aggregation,
-shared VGGT references and resume checks.
