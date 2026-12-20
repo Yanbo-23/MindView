@@ -1,132 +1,98 @@
 # Evaluate spatial understanding
 
-These benchmarks test how well BAGEL-SFT answers questions about images.
-The full run makes 2,350 calls using greedy decoding, seed 0 and BF16.
-Each GPU holds one model.
+Evaluate BAGEL-SFT on three benchmarks. A full run generates 2,350 responses.
 
-| Benchmark | Questions | Full inference calls | Maximum new tokens |
-|---|---|---:|---:|
-| `sat-v2` | 150 source questions, original then reversed option order | 300 | 1,024 |
-| `mmsi` | MMSI-Bench Vanilla | 1,000 | 2,048 |
-| `mindcube-tiny` | MindCube TinyBench raw-QA | 1,050 | 4,096 |
+| Benchmark | Questions | Responses |
+| --- | ---: | ---: |
+| SAT-v2 | 150 | 300 |
+| MMSI-Bench | 1,000 | 1,000 |
+| MindCube-Tiny | 1,050 | 1,050 |
 
-## Environment and model
+SAT-v2 presents each question twice, with the answer options in their original
+order and then in reverse order.
 
-From the repository root, [install the BAGEL dependencies](../docs/installation.md#bagel)
-and [download both BAGEL checkpoints](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
+## 1. Preparation
+
+[Install the BAGEL dependencies](../docs/installation.md#bagel) and
+[download the base model and BAGEL-SFT weights](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
+Run the following commands from the repository root.
 
 ```bash
+conda activate mindview
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
 
-If your paths differ, set `EVAL_PYTHON`, `BAGEL_MODEL_PATH` and
-`BAGEL_SFT_FINAL_CHECKPOINT` in `config.env`. The loader reads the tokenizer
-and configs from the base directory and the understanding weights from the EMA.
-For a checkpoint in a numbered training directory, it checks for `_SUCCESS`.
+Only MindCube-Tiny requires a separate download. Skip this step if you only need
+SAT-v2 or MMSI-Bench.
 
-## Benchmark data
+```bash
+hf download MLL-Lab/MindCube data.zip --repo-type dataset \
+  --local-dir resources/understanding/MindCube
+python -m zipfile -e resources/understanding/MindCube/data.zip \
+  resources/understanding/MindCube
+```
 
-Run these downloads once. Save the three `export` assignments in your shell
-or uncomment the corresponding paths in `config.env` for subsequent runs.
+<details>
+<summary>Download SAT-v2 and MMSI-Bench manually for offline evaluation</summary>
 
 ```bash
 hf download array/SAT-v2 data/test-00000-of-00001.parquet --repo-type dataset \
-  --local-dir "$PWD/resources/understanding/SAT-v2"
-export SAT_V2_PARQUET="$PWD/resources/understanding/SAT-v2/data/test-00000-of-00001.parquet"
-
+  --local-dir resources/understanding/SAT-v2
 hf download RunsenXu/MMSI-Bench MMSI_Bench.parquet --repo-type dataset \
-  --local-dir "$PWD/resources/understanding/MMSI-Bench"
-export MMSI_PARQUET="$PWD/resources/understanding/MMSI-Bench/MMSI_Bench.parquet"
-
-hf download MLL-Lab/MindCube data.zip --repo-type dataset \
-  --local-dir "$PWD/resources/understanding/MindCube"
-python -m zipfile -e "$PWD/resources/understanding/MindCube/data.zip" \
-  "$PWD/resources/understanding/MindCube"
-export MINDCUBE_DATA_ROOT="$PWD/resources/understanding/MindCube/data"
+  --local-dir resources/understanding/MMSI-Bench
 ```
 
-Set `MINDCUBE_DATA_ROOT` to the directory containing **both**
-`raw/MindCube_tinybench.jsonl` and `other_all_image/`. The archive includes
-a top-level `data/` directory. Extracting it into another `data/` directory
-adds a second level.
-
-For automatic SAT-v2 and MMSI downloads, leave the two parquet paths unset
-and add `--allow-download` to the check and run commands. MindCube always
-requires local files.
-
-## Run and resume
-
-Check the datasets on CPU first. This verifies the file hashes, question
-counts and all 428 MindCube images without loading the model.
-
-```bash
-bash understanding/run.sh all --prepare-only
-```
-
-Run all three benchmarks in sequence, or replace `all` with `sat-v2`,
-`mmsi` or `mindcube-tiny`.
-
-```bash
-CUDA_VISIBLE_DEVICES=0 bash understanding/run.sh all
-```
-
-| Option | Use |
-| --- | --- |
-| `--dry-run` | Print commands without reading the data or weights. |
-| `--limit 5` | Try five questions per benchmark. SAT-v2 runs each twice. |
-| `--nproc-per-node N` | Split questions across N GPUs without padding or repeats. |
-| `--output-root DIR` | Store results in a separate directory. |
-
-Read `outputs/understanding/summary.md` for scores, or use the JSON and CSV
-copies. Short runs go to `partial/limit_N/` under the output root.
-
-Rerun the same command to reuse completed responses from `shards/rank-*.jsonl`.
-Each benchmark writes `predictions.jsonl`, `metrics.json` and a `_SUCCESS`
-marker on completion. `run_manifest.json` ties results to the checkpoint,
-tokenizer, data, preprocessing and decoding settings. The checkpoint check
-samples bytes at the beginning, middle and end of the file. Use a new output
-directory if any settings change.
-
-Rebuild the summaries from saved answers on CPU with this command.
-
-```bash
-python understanding/summarize.py --results-root outputs/understanding
-```
-
-## Scoring
-
-The [image transform](image_transform.yaml) uses a minimum size of 378,
-maximum size of 980, stride 14 and a 2,007,040-pixel limit. Decoding uses
-no thinking tokens.
-
-- [SAT-v2](https://github.com/arijitray1993/lmms-eval/tree/8856d847809d5586059fae171e8039c5af0301e1/lmms_eval/tasks/sat_real)
-  averages accuracy over both option orders. The official parser uses the
-  target in its fallback. The report also lists strict accuracy, parse rate
-  and accuracy on questions answered correctly in both orders.
-- [MMSI-Bench](https://github.com/InternRobotics/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac)
-  uses the Vanilla questions and a case-sensitive answer extractor.
-- [MindCube](https://github.com/mll-lab-nu/MindCube/tree/b8b7062adf6d3e49d588a7d014a0a787553d09ec)
-  uses the raw-QA prompt, response cleaning, case-sensitive parser and
-  setting filter.
-
-<details>
-<summary>Dataset checksums</summary>
-
-| File | SHA256 |
-|---|---|
-| SAT-v2 test parquet | `4880cf7b331d4398cd537d5faf96d26fa880ce9b6fd3c7dcdb35e253fa16091a` |
-| MMSI_Bench.parquet | `72a9c94699ca88f3eba79f330ab28965ee537bccd7cbf563265982a6ff8b74b4` |
-| MindCube_tinybench.jsonl | `0289eb82d81ff9aa0201ae75f86da7fd1924cf23dc202856d0579a0effd22ac8` |
+Uncomment `SAT_V2_PARQUET` and `MMSI_PARQUET` in `config.env`, then omit
+`--allow-download` from the commands below. See [custom paths](reference.md#custom-paths)
+if your files are elsewhere.
 
 </details>
 
-## CPU verification
+## 2. Evaluation
+
+Run all three benchmarks. `--allow-download` fetches SAT-v2 and MMSI-Bench
+when their local paths are unset.
 
 ```bash
-python -m unittest discover -s understanding/tests
+bash understanding/run.sh all --allow-download
 ```
 
-The tests cover parsing, scoring, sharding, resume and checkpoint loading
-with small tensors. BAGEL code uses the [Apache-2.0 license](LICENSE).
-Each benchmark retains its own terms.
+To run one benchmark, replace `all` with `sat-v2`, `mmsi` or `mindcube-tiny`.
+
+```bash
+bash understanding/run.sh sat-v2 --allow-download
+```
+
+Rerun the same command to resume an interrupted evaluation.
+
+<details>
+<summary>Check the data, try a few questions or use multiple GPUs</summary>
+
+Check the datasets on CPU without loading the model.
+
+```bash
+bash understanding/run.sh all --allow-download --prepare-only
+```
+
+Try five questions per benchmark. SAT-v2 generates ten responses.
+These results go to `outputs/understanding/partial/limit_5/`.
+
+```bash
+bash understanding/run.sh all --allow-download --limit 5
+```
+
+Split the questions across two GPUs. Each GPU holds a full copy of the model.
+
+```bash
+bash understanding/run.sh all --allow-download --gpus 0,1 --nproc-per-node 2
+```
+
+</details>
+
+## 3. Results
+
+Open `outputs/understanding/summary.md` for accuracy by benchmark.
+The same scores are available in `summary.csv` and `summary.json`.
+
+[Scoring](reference.md#scoring) · [Saved results](reference.md#saved-results) · [CPU tests](reference.md#cpu-tests)
