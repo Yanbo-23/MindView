@@ -89,13 +89,11 @@ The script verifies the archives and extracts 14,276 RGB images and 14,276
 depth maps. To verify the files without extracting them, replace `--output resources/data`
 with `--verify-only`.
 
-### Configure and run
+### Installation
 
-For BAGEL-SFT, follow these two setup steps once. They use separate environments
-because BAGEL and the Qwen judge need different versions of Transformers.
-
-1. [Install BAGEL and download the base model and SFT weights](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
-2. [Install the scoring tools and download the four metric checkpoints](evaluation/benchmarker_metrics/README.md#installation).
+Please follow the installation instructions for
+[Generation](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) and
+[Evaluation](evaluation/benchmarker_metrics/README.md#installation).
 
 The [configuration template](config.env.example) uses the paths in those guides.
 Copy it once and adjust the paths for your installation. In a new shell,

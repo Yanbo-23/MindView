@@ -55,7 +55,7 @@ If your checkpoints are elsewhere, update these paths in `config.env`.
 | [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct/tree/9c4b90e1e4ba969fd3b5378b57d966d725f1b86c) | `QWEN_MODEL_NAME` |
 | [VGGT](https://huggingface.co/facebook/VGGT-1B/tree/860abec7937da0a4c03c41d3c269c366e82abdf9) | `VGGT_MODEL_PATH` |
 
-[Return to setup](../../README.md#configure-and-run).
+[Return to setup](../../README.md#installation).
 
 ## How scores are computed
 

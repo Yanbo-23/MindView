@@ -1,7 +1,7 @@
 # Evaluate MindView
 
 Run commands from the repository root. First [download the images](../README.md#download-resources)
-and [set up the environments](../README.md#configure-and-run).
+and [set up the environments](../README.md#installation).
 If you already have predictions, you only need the benchmark and
 [metric environment](benchmarker_metrics/README.md#installation).
 
