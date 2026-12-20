@@ -37,78 +37,34 @@ from natural language, and generate a spatially consistent view of the same scen
 
 ## 🚀 Evaluation
 
-Run the commands from the repository root on Linux with Bash and Python 3.10.
-You can check the benchmark index and preview ten examples
-before downloading any images or weights.
+### 1. Preparation
 
-```bash
-bash evaluation/run.sh check
-python evaluation/sample_subset.py --output-jsonl outputs/sample10/input.jsonl --dry-run
-```
+- [Download MindView-Bench](evaluation/README.md#download-mindview-bench)
+- [Set up generation](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) (skip for your own predictions)
+- [Set up evaluation](evaluation/benchmarker_metrics/README.md#installation)
 
-### Download Resources
+### 2. Run Evaluation
 
-If `hf` is missing, install the Hugging Face CLI separately from the model
-environments.
+**Evaluate BAGEL-SFT**
 
-```bash
-python3.10 -m venv .venv/download
-.venv/download/bin/python -m pip install huggingface_hub
-export PATH="$PWD/.venv/download/bin:$PATH"
-```
-
-Download [MindView-Bench](https://huggingface.co/datasets/wangyanbo/MindView-Bench)
-and extract the RGB images and depth maps.
-
-```bash
-hf download wangyanbo/MindView-Bench --repo-type dataset \
-  --revision f89c6d8342cb0ed5ff098115967e23813ec250ce \
-  --local-dir resources/MindView-Bench
-python resources/MindView-Bench/scripts/prepare_data.py \
-  --repo resources/MindView-Bench --output resources/data
-```
-
-The script verifies the archives and extracts 14,276 RGB images and 14,276
-depth maps. To verify the files without extracting them, replace `--output resources/data`
-with `--verify-only`.
-
-### Installation
-
-Please follow the installation instructions for
-[Generation](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) and
-[Evaluation](evaluation/benchmarker_metrics/README.md#installation).
-
-The [configuration template](config.env.example) uses the paths in those guides.
-Copy it once and adjust the paths for your installation. In a new shell,
-repeat the `export` from the repository root.
+Run from the repository root.
 
 ```bash
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
-```
 
-The copy command keeps any existing config. For a standard run, leave the
-optional input and output settings at their defaults.
-
-### Run Evaluation
-
-After setup, run generation, scoring and reporting with one command.
-
-```bash
 bash evaluation/run.sh all bagel-sft-final
 ```
 
-Read `outputs/evaluation/reports/scores_by_model.csv` for the overall score.
-Each task has equal weight. **Avg6** averages DINO-I, Semantic, Spatial,
-Quality, [VGGT-RScore and VGGT-TScore](vggt/README.md).
+**Evaluate Your Own Predictions**
 
-For a shorter run, try the [ten-case example](evaluation/README.md#quick-example).
-The [evaluation guide](evaluation/README.md) also shows how to compare models
-and run each stage separately.
+[Import and score your predictions](evaluation/README.md#evaluate-images-generated-outside-this-repository)
+using one 512 × 512 RGB PNG per MindView-Bench sample.
 
-See [Custom Predictions](evaluation/README.md#evaluate-images-generated-outside-this-repository),
-[Evaluation Metrics](evaluation/benchmarker_metrics/README.md#how-scores-are-computed)
-and [Context Scaling](evaluation/context_scaling/README.md).
+### 3. Results
+
+- BAGEL-SFT — `outputs/evaluation/reports/scores_by_model.csv`
+- Your predictions — `outputs/external/reports/scores_by_model.csv`
 
 ## 🧠 Training
 

@@ -25,7 +25,7 @@ python resources/MindView-Train/scripts/prepare_data.py \
 
 The script verifies the archives before extraction. Use `--verify-only` in
 place of `--output resources/data` to check the files without extracting them.
-Train and [Bench](../README.md#download-resources) use different scenes and
+Train and [Bench](../evaluation/README.md#download-mindview-bench) use different scenes and
 can share `resources/data/`.
 
 ## Check the inputs

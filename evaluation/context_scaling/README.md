@@ -1,7 +1,7 @@
 # Context Scaling
 
 How does the number of input views affect generation? This experiment runs
-the same 1,500 cases with three input sets. For the [standard benchmark](../../README.md#run-evaluation),
+the same 1,500 cases with three input sets. For the [standard benchmark](../../README.md#2-run-evaluation),
 run the six-view setting alone.
 
 | Setting | Input views | Cases |
@@ -17,11 +17,12 @@ records for each case in order, giving 4,500 predictions per model.
 
 ## Run the comparison
 
-Follow the [benchmark setup](../../README.md#download-resources), then run
+Follow the [benchmark setup](../../README.md#1-preparation), then run
 these commands from the repository root. The same images and weights work
 for both evaluations.
 
 ```bash
+cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 bash evaluation/run.sh --context-scaling check
 bash evaluation/run.sh --context-scaling all bagel-sft-final

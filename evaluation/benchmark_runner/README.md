@@ -1,7 +1,7 @@
 # Generate views
 
 Run these commands from the repository root. For BAGEL-SFT, see the
-[benchmark instructions](../../README.md#run-evaluation). For other generators, see
+[benchmark instructions](../../README.md#2-run-evaluation). For other generators, see
 [model paths](#obtain-generation-resources) and [API models](#api-models).
 
 ## BAGEL and BAGEL-SFT
@@ -34,7 +34,7 @@ Set `BAGEL_MODEL_PATH` to the base directory and `BAGEL_SFT_FINAL_CHECKPOINT`
 to the EMA **file**. The [template](../../config.env.example) uses these paths.
 Continue to [metric setup](../benchmarker_metrics/README.md#installation)
 to score images, or generate both variants with the command below after
-downloading [MindView-Bench](../../README.md#download-resources).
+downloading [MindView-Bench](../README.md#download-mindview-bench).
 
 ```bash
 cp -n config.env.example config.env

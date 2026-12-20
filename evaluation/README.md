@@ -1,17 +1,49 @@
 # Evaluate MindView
 
-Run commands from the repository root. First [download the images](../README.md#download-resources)
-and [set up the environments](../README.md#installation).
-If you already have predictions, you only need the benchmark and
-[metric environment](benchmarker_metrics/README.md#installation).
+## Download MindView-Bench
+
+Run all commands from the repository root on Linux with Bash and Python 3.10.
+
+If `hf` is missing, install the Hugging Face CLI separately from the model
+environments.
+
+```bash
+python3.10 -m venv .venv/download
+.venv/download/bin/python -m pip install huggingface_hub
+export PATH="$PWD/.venv/download/bin:$PATH"
+```
+
+Download [MindView-Bench](https://huggingface.co/datasets/wangyanbo/MindView-Bench)
+and extract the RGB images and depth maps.
+
+```bash
+hf download wangyanbo/MindView-Bench --repo-type dataset \
+  --revision f89c6d8342cb0ed5ff098115967e23813ec250ce \
+  --local-dir resources/MindView-Bench
+python resources/MindView-Bench/scripts/prepare_data.py \
+  --repo resources/MindView-Bench --output resources/data
+```
+
+The script verifies the archives and extracts 14,276 RGB images and 14,276
+depth maps. To verify the files without extracting them, replace `--output resources/data`
+with `--verify-only`.
+
+## Configuration
+
+For BAGEL-SFT, set up [generation](benchmark_runner/README.md#bagel-and-bagel-sft)
+and [scoring](benchmarker_metrics/README.md#installation) in separate environments.
+If you [already have predictions](#evaluate-images-generated-outside-this-repository),
+you only need the benchmark and the scoring environment.
 
 ```bash
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
 
-Edit `config.env` if you use different paths. Keep the same config and
-output directory for generation, scoring and reporting.
+The [template](../config.env.example) uses the paths in the setup guides.
+The copy command keeps any existing `config.env`. Edit it if your paths differ.
+For a standard run, leave the optional input and output paths unset.
+Repeat the `export` in each new shell and keep the same paths across stages.
 
 ## Run existing models
 
@@ -47,7 +79,15 @@ and resume options. To vary the number of input views, see
 
 ## Quick example
 
-Select ten cases and run the same three stages on that subset.
+You can check the benchmark index and preview ten examples before downloading
+any images or weights.
+
+```bash
+bash evaluation/run.sh check
+python evaluation/sample_subset.py --output-jsonl outputs/sample10/input.jsonl --dry-run
+```
+
+After [setup](#configuration), select the ten cases and run all three stages.
 
 ```bash
 python evaluation/sample_subset.py --count 10 --seed 42 \
@@ -75,14 +115,18 @@ a separate `OUTPUTS_ROOT` for each one.
 
 ## Evaluate images generated outside this repository
 
-Put one **512 × 512 RGB PNG** for each of the 1,500 sample IDs
-in `predictions/`. Use `<sample_id>.png` for each filename and keep unrelated
-images in a separate directory.
-Replace `my-model` with a directory name for your method.
+[Download MindView-Bench](#download-mindview-bench) and
+[set up scoring](benchmarker_metrics/README.md#installation). You can skip BAGEL.
+
+For each of the 1,500 sample IDs in `resources/MindView-Bench/data/test.jsonl`,
+save one **512 × 512 RGB PNG** as `predictions/<sample_id>.png`.
+Keep unrelated images in a separate directory. Replace `my-model` with a
+directory name for your method and run from the repository root.
 
 ```bash
 (
   set -e
+  cp -n config.env.example config.env
   export CONFIG_FILE="$PWD/config.env"
   export OUTPUTS_ROOT="$PWD/outputs/external"
   source evaluation/env.sh
@@ -94,7 +138,8 @@ Replace `my-model` with a directory name for your method.
 )
 ```
 
-The subshell loads the same paths for the importer and the scoring scripts.
+Read the scores in `outputs/external/reports/scores_by_model.csv`.
+The subshell keeps the output directory separate from standard runs.
 For a smaller set, pass `--input-jsonl FILE` to the importer and
 `--subset FILE` before `metrics` and `report`. Use a fresh `OUTPUTS_ROOT`
 and keep it the same across all three steps.
@@ -137,8 +182,10 @@ The importer adds these fields to each record in `generation_results.json`.
 ## Scores and validation
 
 Read `reports/scores_by_model.csv` under the chosen `OUTPUTS_ROOT`.
-The [scoring guide](benchmarker_metrics/README.md#how-scores-are-computed)
-explains the six scores and how the report weights tasks.
+Each task has equal weight. **Avg6** averages DINO-I, Semantic, Spatial,
+Quality, [VGGT-RScore and VGGT-TScore](../vggt/README.md).
+See the [scoring guide](benchmarker_metrics/README.md#how-scores-are-computed)
+for metric definitions.
 
 `bash evaluation/run.sh check` verifies the index checksum and script syntax.
 It also checks the test split after download and validates any metrics in the
