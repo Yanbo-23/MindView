@@ -2,8 +2,8 @@
 
 ## Conda environment
 
-Follow [Installation](../README.md#installation) from the repository root.
-The base environment includes `hf` and all six metrics. Add BAGEL for generation.
+Set up the [evaluation environment](../docs/installation.md#evaluation).
+For generation, also install the [BAGEL dependencies](../docs/installation.md#bagel).
 Run `conda activate mindview` in each new shell.
 
 ## Download MindView-Bench

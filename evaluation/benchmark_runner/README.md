@@ -6,9 +6,7 @@ Run these commands from the repository root. For BAGEL-SFT, see the
 
 ## BAGEL and BAGEL-SFT
 
-Install the [BAGEL dependencies](../../README.md#installation) in `mindview`.
-The prebuilt FlashAttention wheel targets Linux x86_64. Use a BF16-capable
-GPU and an NVIDIA driver compatible with CUDA 12.4.
+Install the [BAGEL dependencies](../../docs/installation.md#bagel) in `mindview`.
 
 Both variants use the [base model](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT)
 for its configuration, tokenizer and VAE. The second download supplies

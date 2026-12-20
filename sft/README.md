@@ -10,7 +10,7 @@ and **1,300 GiB free disk space** for checkpoints.
 
 ## Prepare the data
 
-From the repository root, [install the BAGEL dependencies](../README.md#installation)
+From the repository root, [install the BAGEL dependencies](../docs/installation.md#bagel)
 and [download the BAGEL base model](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
 Download [MindView-Train](https://huggingface.co/datasets/wangyanbo/MindView-Train)
 with the Hugging Face CLI. The 15.3 GB snapshot includes 20,000 examples from

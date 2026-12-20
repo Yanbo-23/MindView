@@ -39,26 +39,7 @@ from natural language, and generate a spatially consistent view of the same scen
 
 ## 🛠️ Installation
 
-Create a Conda environment for MindView.
-
-```bash
-conda env create -f environment.yml
-conda activate mindview
-```
-
-This is sufficient for downloading MindView-Bench and evaluating your own predictions.
-
-For **BAGEL training and inference**, install the additional dependencies.
-
-```bash
-pip install -r sft/requirements.txt
-```
-
-For **MindCue**, install the dependencies for MoGe-2 and SAM 3.
-
-```bash
-pip install -r mindcue/requirements.txt
-```
+Follow the [installation guide](docs/installation.md) to set up MindView for evaluation, BAGEL training and inference, or MindCue.
 
 ## 🚀 Evaluation
 

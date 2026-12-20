@@ -14,7 +14,7 @@ bash evaluation/run.sh report bagel-sft-final
 
 ## Installation
 
-Activate the [`mindview` Conda environment](../README.md#conda-environment).
+Activate the [`mindview` Conda environment](../../docs/installation.md#evaluation).
 It includes the Qwen judge, CLIP, DINOv2 and the bundled VGGT code.
 
 ## Obtain metric checkpoints

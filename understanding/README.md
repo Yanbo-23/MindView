@@ -12,7 +12,7 @@ Each GPU holds one model.
 
 ## Environment and model
 
-From the repository root, [install the BAGEL dependencies](../README.md#installation)
+From the repository root, [install the BAGEL dependencies](../docs/installation.md#bagel)
 and [download both BAGEL checkpoints](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
 
 ```bash
