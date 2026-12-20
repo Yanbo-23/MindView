@@ -32,17 +32,14 @@ or uncomment the corresponding paths in `config.env` for subsequent runs.
 
 ```bash
 hf download array/SAT-v2 data/test-00000-of-00001.parquet --repo-type dataset \
-  --revision 77d83da806d0a31f837be7b36d0dfbda230d8864 \
   --local-dir "$PWD/resources/understanding/SAT-v2"
 export SAT_V2_PARQUET="$PWD/resources/understanding/SAT-v2/data/test-00000-of-00001.parquet"
 
 hf download RunsenXu/MMSI-Bench MMSI_Bench.parquet --repo-type dataset \
-  --revision ec7c92bfaf7728fcca1d61e3e224e190af309436 \
   --local-dir "$PWD/resources/understanding/MMSI-Bench"
 export MMSI_PARQUET="$PWD/resources/understanding/MMSI-Bench/MMSI_Bench.parquet"
 
 hf download MLL-Lab/MindCube data.zip --repo-type dataset \
-  --revision 9c941b46a6bd65b6914669ef7a579948fc9c8467 \
   --local-dir "$PWD/resources/understanding/MindCube"
 python -m zipfile -e "$PWD/resources/understanding/MindCube/data.zip" \
   "$PWD/resources/understanding/MindCube"

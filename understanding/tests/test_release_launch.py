@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -8,11 +9,12 @@ import sys
 import tempfile
 import types
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from understanding import eval_spatial_benchmarks as evaluator
 from understanding.launch import BENCHMARKS, HERE, ROOT, build_plan, execution_environment, main, parser, results_root
 from understanding.spatial_benchmarks import BENCHMARKS as REGISTRY
+from understanding.spatial_benchmarks import mmsi, sat_v2
 from understanding.spatial_benchmarks.bagel_model import _load_image_transform_identity, checkpoint_identity
 from understanding.spatial_benchmarks.runtime import DistributedRuntime
 
@@ -41,6 +43,34 @@ class ReleaseLaunchTest(unittest.TestCase):
         for name in BENCHMARKS[:2]:
             args = evaluator.parse_args(["--benchmark", name, "--prepare-only"])
             self.assertTrue(args.offline)
+
+    def test_online_download_uses_default_branch_and_keeps_verified_data_identity(self):
+        cases = [
+            ("sat-v2", sat_v2, "SAT_TEST_SHA256", sat_v2.SAT_REVISION, sat_v2.resolve_sat_parquet),
+            ("mmsi", mmsi, "MMSI_PARQUET_SHA256", mmsi.MMSI_REVISION, mmsi.resolve_mmsi_parquet),
+        ]
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
+            runtime = DistributedRuntime(prepare_only=True)
+            path = Path(directory) / "sample.parquet"
+            download = Mock(return_value=str(path))
+            hub = types.SimpleNamespace(hf_hub_download=download)
+            for name, module, field, reference, resolve in cases:
+                path.write_bytes(b"verified")
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                args = ["--benchmark", name, "--prepare-only"]
+                online = evaluator.parse_args(args + ["--allow-download"])
+                with self.subTest(name=name), patch.dict(sys.modules, {"huggingface_hub": hub}), \
+                        patch.object(module, field, digest):
+                    _, identity = resolve(online, runtime)
+                    self.assertIsNone(download.call_args.kwargs["revision"])
+                    self.assertFalse(download.call_args.kwargs["local_files_only"])
+                    _, cached = resolve(evaluator.parse_args(args), runtime)
+                    self.assertEqual(download.call_args.kwargs["revision"], reference)
+                    self.assertTrue(download.call_args.kwargs["local_files_only"])
+                    self.assertEqual(identity, cached)
+                    path.write_bytes(b"changed")
+                    with self.assertRaisesRegex(RuntimeError, "SHA256 differs"):
+                        resolve(online, runtime)
 
     def test_partial_scope_is_separate_and_limit_precedes_sat_expansion(self):
         args = self.args("all", "--output-root", "/tmp/understanding-fixture", "--limit", "2")

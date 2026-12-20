@@ -24,16 +24,12 @@ Use the same checkpoints across all models. These paths match
 
 ```bash
 hf download openai/clip-vit-large-patch14 \
-  --revision 32bd64288804d66eefd0ccbe215aa642df71cc41 \
   --local-dir "$PWD/models/clip-vit-large-patch14"
 hf download facebook/dinov2-large \
-  --revision 47b73eefe95e8d44ec3623f8890bd894b6ea2d6c \
   --local-dir "$PWD/models/dinov2-large"
 hf download Qwen/Qwen3-VL-30B-A3B-Instruct \
-  --revision 9c4b90e1e4ba969fd3b5378b57d966d725f1b86c \
   --local-dir "$PWD/models/Qwen3-VL-30B-A3B-Instruct"
 hf download facebook/VGGT-1B config.json model.safetensors \
-  --revision 860abec7937da0a4c03c41d3c269c366e82abdf9 \
   --local-dir "$PWD/models/VGGT-1B"
 ```
 
@@ -41,10 +37,10 @@ If your checkpoints are elsewhere, update these paths in `config.env`.
 
 | Model | Path variable |
 | --- | --- |
-| [CLIP](https://huggingface.co/openai/clip-vit-large-patch14/tree/32bd64288804d66eefd0ccbe215aa642df71cc41) | `CLIP_MODEL_NAME` |
-| [DINOv2](https://huggingface.co/facebook/dinov2-large/tree/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c) | `DINO_MODEL_NAME` |
-| [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct/tree/9c4b90e1e4ba969fd3b5378b57d966d725f1b86c) | `QWEN_MODEL_NAME` |
-| [VGGT](https://huggingface.co/facebook/VGGT-1B/tree/860abec7937da0a4c03c41d3c269c366e82abdf9) | `VGGT_MODEL_PATH` |
+| [CLIP](https://huggingface.co/openai/clip-vit-large-patch14) | `CLIP_MODEL_NAME` |
+| [DINOv2](https://huggingface.co/facebook/dinov2-large) | `DINO_MODEL_NAME` |
+| [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct) | `QWEN_MODEL_NAME` |
+| [VGGT](https://huggingface.co/facebook/VGGT-1B) | `VGGT_MODEL_PATH` |
 
 [Run evaluation](../../README.md#2-run-evaluation).
 

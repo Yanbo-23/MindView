@@ -73,13 +73,10 @@ def add_sat_v2_arguments(parser: Any) -> None:
     group.add_argument(
         "--sat-parquet",
         default="",
-        help=(
-            "Local SAT-v2 test parquet. If omitted, only the pinned official "
-            "test parquet is downloaded from Hugging Face."
-        ),
+        help="Local SAT-v2 test parquet. Use --allow-download to fetch it from Hugging Face.",
     )
     group.add_argument("--sat-repo-id", default=SAT_REPO_ID)
-    group.add_argument("--sat-revision", default=SAT_REVISION)
+    group.add_argument("--sat-revision", help="Override the default Hugging Face branch.")
     group.add_argument("--sat-filename", default=SAT_TEST_FILE)
     group.add_argument(
         "--hf-cache-dir",
@@ -121,7 +118,7 @@ def resolve_sat_parquet(args: Any, runtime: Any) -> tuple[Path, dict[str, Any]]:
                     repo_id=args.sat_repo_id,
                     filename=args.sat_filename,
                     repo_type="dataset",
-                    revision=args.sat_revision,
+                    revision=args.sat_revision or (SAT_REVISION if args.offline else None),
                     cache_dir=(
                         str(Path(args.hf_cache_dir).expanduser().resolve())
                         if args.hf_cache_dir
@@ -149,7 +146,8 @@ def resolve_sat_parquet(args: Any, runtime: Any) -> tuple[Path, dict[str, Any]]:
             "sha256": file_sha256,
             "expected_official_sha256": SAT_TEST_SHA256,
             "repo_id": args.sat_repo_id,
-            "revision": args.sat_revision,
+            # Keep the existing resume identity for byte-identical benchmark data.
+            "revision": args.sat_revision or (SAT_REVISION if file_sha256 == SAT_TEST_SHA256 else None),
             "filename": args.sat_filename,
         }
 

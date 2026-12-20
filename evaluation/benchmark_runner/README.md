@@ -15,10 +15,8 @@ Skip it for base BAGEL or training from scratch.
 
 ```bash
 hf download ByteDance-Seed/BAGEL-7B-MoT \
-  --revision 5019f57d168e5816e8f3f701b17cc816bb7cf24b \
   --local-dir models/BAGEL-7B-MoT
 hf download wangyanbo/MindView-BAGEL-SFT ema.safetensors \
-  --revision b38fa540324242d500d2dd9b0543840d0df96ced \
   --local-dir models/MindView-BAGEL-SFT
 ```
 
@@ -46,15 +44,14 @@ with the upstream dependencies.
 
 | Model ID | Weights and code | Settings |
 |---|---|---|
-| `bagel`, `bagel-sft-final` | [BAGEL base](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT/tree/5019f57d168e5816e8f3f701b17cc816bb7cf24b), [published SFT EMA and instructions](../../sft/README.md) | `BAGEL_MODEL_PATH`, SFT also needs `BAGEL_SFT_FINAL_CHECKPOINT` |
-| `flux2` | [FLUX.2-klein-9B](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/tree/92196c8e11f7b6cf2b7493e037d8c5345c559216) | `FLUX_MODEL_PATH` |
-| `qwen-image-edit-2511` | [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511/tree/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9) | `QWEN_MODEL_PATH` |
+| `bagel`, `bagel-sft-final` | [BAGEL base](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT), [published SFT EMA and instructions](../../sft/README.md) | `BAGEL_MODEL_PATH`, SFT also needs `BAGEL_SFT_FINAL_CHECKPOINT` |
+| `flux2` | [FLUX.2-klein-9B](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B) | `FLUX_MODEL_PATH` |
+| `qwen-image-edit-2511` | [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) | `QWEN_MODEL_PATH` |
 | `emu3.5` | [Official code and installation](https://github.com/baaivision/Emu3.5), [Emu3.5 weights](https://huggingface.co/BAAI/Emu3.5), [vision tokenizer](https://huggingface.co/BAAI/Emu3.5-VisionTokenizer) | `EMU3P5_REPO_PATH`, `EMU3P5_MODEL_PATH`, `EMU3P5_VQ_PATH`, optional `EMU3P5_TOKENIZER_PATH` |
-| `sensenova-u1` | [Official code and installation](https://github.com/OpenSenseNova/SenseNova-U1), [U1 weights](https://huggingface.co/sensenova/SenseNova-U1-8B-MoT/tree/bfa9b436503cb8aed4f2bc60e3236710cc77468d) | `SENSENOVA_REPO_PATH`, `SENSENOVA_U1_MODEL_PATH` |
-| `sensenova-u1.5` | Same official runtime, [U1.5 weights](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT/tree/9feeeab8a2792514d109cd34589342a2cc1d4ab2) | `SENSENOVA_REPO_PATH`, `SENSENOVA_U15_MODEL_PATH` |
+| `sensenova-u1` | [Official code and installation](https://github.com/OpenSenseNova/SenseNova-U1), [U1 weights](https://huggingface.co/sensenova/SenseNova-U1-8B-MoT) | `SENSENOVA_REPO_PATH`, `SENSENOVA_U1_MODEL_PATH` |
+| `sensenova-u1.5` | Same official runtime, [U1.5 weights](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT) | `SENSENOVA_REPO_PATH`, `SENSENOVA_U15_MODEL_PATH` |
 | `dreamomni2` | [Download instructions](#dreamomni2) | `DREAMOMNI2_REPO_PATH`, `DREAMOMNI2_MODEL_PATH`, `DREAMOMNI2_FLUX_PATH` |
 
-Download a specific version with `hf download MODEL_ID --revision COMMIT --local-dir DIRECTORY`.
 For gated repositories such as FLUX.2, request access and sign in with `hf auth login`.
 
 - FLUX.2 and Qwen Image Edit use `evaluation/requirements-diffusion.txt`.

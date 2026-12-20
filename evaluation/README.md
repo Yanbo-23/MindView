@@ -12,7 +12,6 @@ From the repository root, download and extract [MindView-Bench](https://huggingf
 ```bash
 conda activate mindview
 hf download wangyanbo/MindView-Bench --repo-type dataset \
-  --revision f89c6d8342cb0ed5ff098115967e23813ec250ce \
   --local-dir resources/MindView-Bench
 python resources/MindView-Bench/scripts/prepare_data.py \
   --repo resources/MindView-Bench --output resources/data

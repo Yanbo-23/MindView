@@ -114,13 +114,10 @@ def add_mmsi_arguments(parser: Any) -> None:
     group.add_argument(
         "--mmsi-parquet",
         default="",
-        help=(
-            "Optional local official MMSI_Bench.parquet. If omitted, the pinned "
-            "file is fetched from Hugging Face."
-        ),
+        help="Local MMSI_Bench.parquet. Use --allow-download to fetch it from Hugging Face.",
     )
     group.add_argument("--mmsi-repo-id", default=MMSI_REPO_ID)
-    group.add_argument("--mmsi-revision", default=MMSI_REVISION)
+    group.add_argument("--mmsi-revision", help="Override the default Hugging Face branch.")
     group.add_argument("--mmsi-filename", default=MMSI_PARQUET_FILENAME)
     group.add_argument(
         "--mmsi-hf-cache-dir",
@@ -161,7 +158,7 @@ def resolve_mmsi_parquet(args: Any, runtime: Any) -> tuple[Path, dict[str, Any]]
                     repo_id=args.mmsi_repo_id,
                     filename=args.mmsi_filename,
                     repo_type="dataset",
-                    revision=args.mmsi_revision,
+                    revision=args.mmsi_revision or (MMSI_REVISION if args.offline else None),
                     cache_dir=(
                         str(Path(args.mmsi_hf_cache_dir).expanduser().resolve())
                         if args.mmsi_hf_cache_dir
@@ -192,7 +189,8 @@ def resolve_mmsi_parquet(args: Any, runtime: Any) -> tuple[Path, dict[str, Any]]
             "sha256": file_sha256,
             "expected_official_sha256": MMSI_PARQUET_SHA256,
             "repo_id": args.mmsi_repo_id,
-            "revision": args.mmsi_revision,
+            # Keep the existing resume identity for byte-identical benchmark data.
+            "revision": args.mmsi_revision or (MMSI_REVISION if file_sha256 == MMSI_PARQUET_SHA256 else None),
             "filename": args.mmsi_filename,
         }
 

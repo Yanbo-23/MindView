@@ -18,7 +18,6 @@ with the Hugging Face CLI. The 15.3 GB snapshot includes 20,000 examples from
 
 ```bash
 hf download wangyanbo/MindView-Train --repo-type dataset \
-  --revision c838213f3358013345b5352fdef71a76dfb0d222 \
   --local-dir resources/MindView-Train
 python resources/MindView-Train/scripts/prepare_data.py \
   --repo resources/MindView-Train --output resources/data
