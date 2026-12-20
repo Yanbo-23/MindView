@@ -14,17 +14,8 @@ bash evaluation/run.sh report bagel-sft-final
 
 ## Installation
 
-The three scoring modules share a Python 3.10 environment. The Qwen judge uses
-Transformers 4.57.6. Install VGGT in this environment after its dependencies.
-
-```bash
-python3.10 -m venv .venv/metrics
-.venv/metrics/bin/python -m pip install \
-  -r evaluation/requirements-judge.txt -r evaluation/requirements-vggt.txt \
-  torch==2.5.1 torchvision==0.20.1 numpy==1.26.1 opencv-python==4.11.0.86 \
-  accelerate einops safetensors
-.venv/metrics/bin/python -m pip install --no-deps -e vggt
-```
+Activate the [`mindview` Conda environment](../README.md#conda-environment).
+It includes the Qwen judge, CLIP, DINOv2 and the bundled VGGT code.
 
 ## Obtain metric checkpoints
 

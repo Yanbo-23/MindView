@@ -35,19 +35,40 @@
 Models must integrate partial observations of a scene, infer a target viewpoint
 from natural language, and generate a spatially consistent view of the same scene.
 
+## Installation
+
+Run from the repository root on Linux x86_64. Install any extras in the same environment.
+
+**Evaluation** — data downloads and all six metrics
+
+```bash
+conda env create -f environment.yml
+conda activate mindview
+```
+
+**BAGEL** (optional) — generation, fine-tuning and spatial understanding
+
+```bash
+python -m pip install -r sft/requirements.txt
+```
+
+**MindCue** (optional) — MoGe-2 and SAM 3 dependencies
+
+```bash
+python -m pip install -r mindcue/requirements.txt
+```
+
 ## 🚀 Evaluation
 
 ### 1. Preparation
 
 - [Download MindView-Bench](evaluation/README.md#download-mindview-bench)
-- [Set up generation](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) (skip for your own predictions)
-- [Set up evaluation](evaluation/benchmarker_metrics/README.md#installation)
+- [Download the metric checkpoints](evaluation/benchmarker_metrics/README.md#obtain-metric-checkpoints)
+- [Download BAGEL-SFT](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) (generation only)
 
 ### 2. Run Evaluation
 
 **Evaluate BAGEL-SFT**
-
-Run from the repository root.
 
 ```bash
 cp -n config.env.example config.env

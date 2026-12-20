@@ -10,7 +10,8 @@ and **1,300 GiB free disk space** for checkpoints.
 
 ## Prepare the data
 
-From the repository root, [install BAGEL and download the base model](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
+From the repository root, [install the BAGEL dependencies](../README.md#installation)
+and [download the BAGEL base model](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
 Download [MindView-Train](https://huggingface.co/datasets/wangyanbo/MindView-Train)
 with the Hugging Face CLI. The 15.3 GB snapshot includes 20,000 examples from
 3,406 scenes and 104,716 RGB images in 58 archives.
@@ -127,8 +128,8 @@ scheduler and data state. Use a complete training checkpoint to resume.
 ## CPU tests
 
 ```bash
-.venv/bagel/bin/python -m pip install -r sft/requirements-dev.txt
-(cd sft && ../.venv/bagel/bin/python -m pytest)
+python -m pip install -r sft/requirements-dev.txt
+(cd sft && python -m pytest)
 ```
 
 BAGEL is distributed under the [Apache-2.0 license](LICENSE).

@@ -12,11 +12,10 @@ Each GPU holds one model.
 
 ## Environment and model
 
-From the repository root, [install BAGEL and download both checkpoints](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
-Use the same environment for the benchmark loaders.
+From the repository root, [install the BAGEL dependencies](../README.md#installation)
+and [download both BAGEL checkpoints](../evaluation/benchmark_runner/README.md#bagel-and-bagel-sft).
 
 ```bash
-.venv/bagel/bin/python -m pip install -r understanding/requirements.txt
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
@@ -95,7 +94,7 @@ directory if any settings change.
 Rebuild the summaries from saved answers on CPU with this command.
 
 ```bash
-.venv/bagel/bin/python understanding/summarize.py --results-root outputs/understanding
+python understanding/summarize.py --results-root outputs/understanding
 ```
 
 ## Scoring
@@ -128,7 +127,7 @@ no thinking tokens.
 ## CPU verification
 
 ```bash
-.venv/bagel/bin/python -m unittest discover -s understanding/tests
+python -m unittest discover -s understanding/tests
 ```
 
 The tests cover parsing, scoring, sharding, resume and checkpoint loading

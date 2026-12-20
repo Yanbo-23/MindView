@@ -1,0 +1,2 @@
+# Official FlashAttention wheel for Python 3.10, Linux x86_64 and PyTorch 2.5 (CUDA 12).
+flash-attn @ https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3.post2/flash_attn-2.8.3.post2%2Bcu12torch2.5cxx11abiFALSE-cp310-cp310-linux_x86_64.whl#sha256=f13c82284444fb0ee208fd3580e4d89611c87adadd617ba1d145d71fdf3a764d

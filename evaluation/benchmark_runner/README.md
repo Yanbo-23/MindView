@@ -6,15 +6,8 @@ Run these commands from the repository root. For BAGEL-SFT, see the
 
 ## BAGEL and BAGEL-SFT
 
-Use Python 3.10 with a CUDA toolkit compatible with PyTorch. Build
-FlashAttention after installing PyTorch. For an existing environment, use
-its Python executable in place of `.venv/bagel/bin/python`.
-
-```bash
-python3.10 -m venv .venv/bagel
-.venv/bagel/bin/python -m pip install -r evaluation/requirements-bagel.txt
-.venv/bagel/bin/python -m pip install flash_attn==2.5.8 --no-build-isolation
-```
+Install the [BAGEL dependencies](../../README.md#installation) in `mindview`.
+Use a BF16-capable GPU and an NVIDIA driver compatible with CUDA 12.4.
 
 Both variants use the [base model](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT)
 for its configuration, tokenizer and VAE. The second download supplies
@@ -49,7 +42,8 @@ and timestep shift 3. It saves 512 × 512 predictions and targets. Use
 
 Pass a model ID to `bash evaluation/run.sh generate MODEL`. With no model ID
 the launcher selects all twelve models, including the four API models.
-Install each model's dependencies in its own environment.
+For other generators, point their `*_PYTHON` settings to a Conda environment
+with the upstream dependencies.
 
 | Model ID | Weights and code | Settings |
 |---|---|---|

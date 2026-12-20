@@ -1,5 +1,1 @@
--r requirements-core.txt
-torch
-transformers==4.57.6
-tokenizers==0.22.1
-huggingface_hub==0.34.6
+-r ../requirements-base.txt

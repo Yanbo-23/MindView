@@ -1,17 +1,12 @@
 # Evaluate MindView
 
+## Conda environment
+
+Follow [Installation](../README.md#installation) from the repository root.
+The base environment includes `hf` and all six metrics. Add BAGEL for generation.
+Run `conda activate mindview` in each new shell.
+
 ## Download MindView-Bench
-
-Run all commands from the repository root on Linux with Bash and Python 3.10.
-
-If `hf` is missing, install the Hugging Face CLI separately from the model
-environments.
-
-```bash
-python3.10 -m venv .venv/download
-.venv/download/bin/python -m pip install huggingface_hub
-export PATH="$PWD/.venv/download/bin:$PATH"
-```
 
 Download [MindView-Bench](https://huggingface.co/datasets/wangyanbo/MindView-Bench)
 and extract the RGB images and depth maps.
@@ -30,10 +25,8 @@ with `--verify-only`.
 
 ## Configuration
 
-For BAGEL-SFT, set up [generation](benchmark_runner/README.md#bagel-and-bagel-sft)
-and [scoring](benchmarker_metrics/README.md#installation) in separate environments.
-If you [already have predictions](#evaluate-images-generated-outside-this-repository),
-you only need the benchmark and the scoring environment.
+Download the [metric checkpoints](benchmarker_metrics/README.md#obtain-metric-checkpoints).
+For generation, also download [BAGEL and the SFT weights](benchmark_runner/README.md#bagel-and-bagel-sft).
 
 ```bash
 cp -n config.env.example config.env
@@ -41,7 +34,8 @@ export CONFIG_FILE="$PWD/config.env"
 ```
 
 The [template](../config.env.example) uses the paths in the setup guides.
-The copy command keeps any existing `config.env`. Edit it if your paths differ.
+The copy command keeps your existing `config.env`. If it points to older Python
+environments, replace its interpreter settings with the ones in the template.
 For a standard run, leave the optional input and output paths unset.
 Repeat the `export` in each new shell and keep the same paths across stages.
 
@@ -190,10 +184,10 @@ for metric definitions.
 `bash evaluation/run.sh check` verifies the index checksum and script syntax.
 It also checks the test split after download and validates any metrics in the
 selected output directory. Use the CPU example above
-to check image paths. For the test suite, run in the metrics environment.
+to check image paths. Run the tests in `mindview`.
 
 ```bash
-.venv/metrics/bin/python -m pip install -r evaluation/requirements-dev.txt
+python -m pip install -r evaluation/requirements-dev.txt
 PYTHONPATH=evaluation/benchmark_runner:evaluation/benchmarker_metrics \
-  .venv/metrics/bin/python -m pytest evaluation/tests evaluation/benchmarker_metrics/tests
+  python -m pytest evaluation/tests evaluation/benchmarker_metrics/tests
 ```

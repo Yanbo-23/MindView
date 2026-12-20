@@ -1,0 +1,11 @@
+name: mindview
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.10
+  - setuptools=80.9.0
+  - pip
+  - git
+  - pip:
+      - -r requirements.txt
