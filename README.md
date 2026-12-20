@@ -31,14 +31,9 @@
 
 ## 🧭 Introduction
 
-MindView tests whether a model can generate a new view of a scene from
-**six RGB images and a spatial instruction**. Some instructions specify a
-camera movement. Others ask the model to find an object or infer a viewpoint
-from several clues. The model sees neither camera poses nor depth maps.
-
-We compare each prediction with a real photo taken from the requested
-viewpoint. MindView-Bench covers **1,500 cases across 513 scenes** from
-ScanNet, ScanNet++ and ARKitScenes.
+**MindView** benchmarks **generative multi-view spatial intelligence**.
+Models must integrate partial observations of a scene, infer a target viewpoint
+from natural language, and generate a spatially consistent view of the same scene.
 
 ## 🚀 Evaluation
 
