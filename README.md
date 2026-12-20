@@ -35,27 +35,29 @@
 Models must integrate partial observations of a scene, infer a target viewpoint
 from natural language, and generate a spatially consistent view of the same scene.
 
-## Installation
+<a name="installation"></a>
 
-Run from the repository root on Linux x86_64. Install any extras in the same environment.
+## 🛠️ Installation
 
-**Evaluation** — data downloads and all six metrics
+Create a Conda environment for MindView.
 
 ```bash
 conda env create -f environment.yml
 conda activate mindview
 ```
 
-**BAGEL** (optional) — generation, fine-tuning and spatial understanding
+This is sufficient for downloading MindView-Bench and evaluating your own predictions.
+
+For **BAGEL training and inference**, install the additional dependencies.
 
 ```bash
-python -m pip install -r sft/requirements.txt
+pip install -r sft/requirements.txt
 ```
 
-**MindCue** (optional) — MoGe-2 and SAM 3 dependencies
+For **MindCue**, install the dependencies for MoGe-2 and SAM 3.
 
 ```bash
-python -m pip install -r mindcue/requirements.txt
+pip install -r mindcue/requirements.txt
 ```
 
 ## 🚀 Evaluation
