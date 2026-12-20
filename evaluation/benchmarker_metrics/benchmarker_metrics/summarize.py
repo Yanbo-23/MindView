@@ -272,7 +272,7 @@ def _write_paper_markdown(metrics_root: Path, rows: List[Dict[str, Any]], shots:
     headers = ["Task", "Method"]
     for metric_key, display, _, _ in PAPER_METRICS:
         for shot in shots:
-            headers.append(f"{display} C{shot}")
+            headers.append(display if shots == (6,) else f"{display} C{shot}")
 
     lines = ["| " + " | ".join(headers) + " |", "| " + " | ".join(["---"] * len(headers)) + " |"]
     last_task = None
@@ -375,7 +375,9 @@ def _write_paper_table(metrics_root: Path, by_model_shot_task: List[Dict[str, An
     shots = (3, 6, 10)
     rows, meta = _build_paper_rows(by_model_shot_task, shots=shots)
     _write_paper_csv(metrics_root, rows, shots=shots)
-    _write_paper_markdown(metrics_root, rows, shots=shots)
+    # Keep machine-readable columns stable. Hide unused settings in the standard Markdown table.
+    standard = all(str(row.get("shot")).removeprefix("shot-") == "6" for row in by_model_shot_task)
+    _write_paper_markdown(metrics_root, rows, shots=(6,) if standard else shots)
     _write_paper_latex(metrics_root, rows, meta, shots=shots)
     save_json(metrics_root / "paper_table_by_task_method.json", {"meta": meta, "rows": rows})
 
@@ -446,7 +448,6 @@ def main():
 
     save_json(metrics_root / "summary_all_metrics.json", out_obj)
     print(f"[summary] saved under {metrics_root}")
-    print("[summary] paper tables: aggregate and dataset-specific C3/C6/C10 files")
 
 
 if __name__ == "__main__":

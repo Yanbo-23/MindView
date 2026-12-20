@@ -2,9 +2,9 @@
 
 Run from the repository root. To score existing images, first
 [import your predictions](../README.md#evaluate-images-generated-outside-this-repository).
-The example below assumes the default C3/C6/C10 run. For C6 or a subset,
-use the same `INPUT_JSON`, `OUTPUTS_ROOT`, `REPORT_PROTOCOL` and
-`VGGT_CANONICAL_JSON` as [generation](../README.md#inputs-and-protocols).
+Run both stages with the same configuration and output paths as
+[generation](../README.md#run-existing-models). For a subset, repeat
+`--subset FILE` before each stage.
 
 ```bash
 export CONFIG_FILE="$PWD/config.env"
@@ -65,22 +65,22 @@ If your checkpoints are elsewhere, update these paths in `config.env`.
 | `qwen_vl` | Target and prediction for Semantic and Spatial, prediction alone for Quality | Qwen3-VL rates each dimension from 0 to 10. Multiply by 10 for the report. |
 | `vggt` | Ten reference views, target and prediction | RScore measures rotation error. TScore measures translation error after scaling with sensor depth. |
 
-All three view counts use the same ten reference images for VGGT.
-For C6 and subset runs, point `VGGT_CANONICAL_JSON` to
-`evaluation/data/merged_dataset_final.jsonl`.
+The launcher looks up VGGT's ten reference images automatically. These
+images are used for geometric scoring only. The generator still receives
+the six input photos in the test split.
 
 ```text
 RScore = 100 × clip(1 − rotation_error_deg / 60, 0, 1)
 TScore = 100 × clip(1 − translation_error_m / 2, 0, 1)
 ```
 
-Compute these scores per sample before averaging. Each task contributes
-equally within a view count, and the full study gives C3, C6 and C10 equal
-weight. Avg6 is the mean of the six primary scores.
+Compute the scores per sample, average within each task, then average the
+seven task means. Avg6 is the mean of the six primary scores. See
+[Context Scaling](../context_scaling/README.md) for comparisons across view counts.
 
 ## Reports and resume
 
-Read `REPORT_ROOT/scores_by_model.csv` for model comparisons.
+Read `outputs/evaluation/reports/scores_by_model.csv` for model comparisons.
 [The report builder](build_metric_report.py) checks sample IDs, coverage and
 metric settings across all three modules. CSV and JSON files retain full
 precision. Files ending in `.paper.csv` round values for display.

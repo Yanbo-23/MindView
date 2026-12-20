@@ -41,10 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--arkitscenes_root", default="", help="ARKitScenes processed-data root")
     p.add_argument("--data_split", default="val", help="Split used by ScanNet++ and ARKitScenes")
     p.add_argument("--scan_root", default="", help=argparse.SUPPRESS)
-    p.add_argument("--metrics_root", default=str(Path(__file__).resolve().parents[3] / "outputs/metrics"))
+    p.add_argument("--metrics_root", default=str(Path(__file__).resolve().parents[3] / "outputs/evaluation/metrics"))
     p.add_argument("--models", default="all", help="all or comma-separated model names")
     p.add_argument("--runs", default="all", help="all or comma-separated run names")
-    p.add_argument("--shots", default="3,6,10", help="all or comma-separated shots, e.g. 3,6,10")
+    p.add_argument("--shots", default="6", help="View counts to score, or all for context scaling.")
     p.add_argument("--tasks", default="all", help="all or comma-separated task_type names")
     p.add_argument("--datasets", default="all", help="all or comma-separated dataset names")
     p.add_argument("--max_samples", type=int, default=-1)
@@ -439,14 +439,11 @@ def main() -> None:
     module, metric_name, metric_keys = _get_metric_info(args.metric)
     if args.overwrite and args.skip_completed:
         raise SystemExit("--overwrite and --skip_completed cannot be used together")
-    if (
-        (getattr(args, "vggt_common_reference_generation_results", "")
-         or getattr(args, "vggt_canonical_json", ""))
-        and metric_name != vggt_geometry.METRIC_NAME
-    ):
-        raise SystemExit(
-            "--vggt_common_reference_generation_results is only valid with --metric vggt"
-        )
+    reference = args.vggt_canonical_json or getattr(args, "vggt_common_reference_generation_results", "")
+    if reference and metric_name != vggt_geometry.METRIC_NAME:
+        raise SystemExit("VGGT reference options require --metric vggt")
+    if metric_name == vggt_geometry.METRIC_NAME and args.shots == "6" and not reference:
+        args.vggt_canonical_json = str(Path(__file__).resolve().parents[2] / "data/merged_dataset_final.jsonl")
     metric_dir = Path(args.metrics_root) / metric_name
 
     if args.rank < 0 and not args.overwrite and not args.skip_completed:

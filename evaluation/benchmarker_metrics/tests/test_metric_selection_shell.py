@@ -56,6 +56,23 @@ def test_selected_metric_and_model_use_requested_interpreter_and_output(tmp_path
     assert summary[-2:] == ["--metrics", "qwen_vl"]
 
 
+def test_standard_vggt_scores_six_views_with_full_reference_index(tmp_path):
+    env, capture = metric_environment(tmp_path)
+    for name in ("INPUT_JSON", "REPORT_PROTOCOL", "SHOTS", "VGGT_CANONICAL_JSON",
+                 "VGGT_COMMON_REFERENCE_GENERATION_RESULTS", "VGGT_PYTHON", "CLIP_DINO_PYTHON"):
+        env.pop(name, None)
+    env.update(RUN_CLIP_DINO="0", RUN_QWEN_VL="0", RUN_VGGT="1")
+    completed = subprocess.run(["bash", str(EVALUATION / "run.sh"), "metrics", "bagel"],
+                               env=env, text=True, capture_output=True)
+    assert completed.returncode == 0, completed.stderr
+    command, _ = [json.loads(line) for line in capture.read_text().splitlines()]
+    assert command[command.index("--metric") + 1] == "vggt"
+    assert command[command.index("--shots") + 1] == "6"
+    assert command[command.index("--vggt_canonical_json") + 1] == str(
+        EVALUATION / "data/merged_dataset_final.jsonl"
+    )
+
+
 def test_no_metrics_or_conflicting_resume_flags_fail_before_model_dispatch(tmp_path):
     for flags in [dict(RUN_CLIP_DINO="0", RUN_QWEN_VL="0", RUN_VGGT="0"),
                   dict(OVERWRITE="1", SKIP_COMPLETED="1")]:

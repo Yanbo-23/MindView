@@ -28,28 +28,26 @@
 <p align="center">
   <img src="assets/teaser.png" width="960" alt="MindView: seven tasks, six metrics, and representative results" />
 </p>
-<p align="center">Given six photos of a room, can a model show what the camera would see after a 30° turn to the left?</p>
+<p align="center">Given photos of a room, can a model show what the camera would see after a 30° turn to the left?</p>
 
 ## 🧭 Introduction
 
-MindView tests whether a model can generate a new view of a scene from RGB
-images and a spatial instruction. Some instructions specify a camera movement.
-Others ask the model to find an object or infer a viewpoint from several clues.
-The model sees neither camera poses nor depth maps. We compare its output with
-a real photo taken from the requested viewpoint.
+MindView tests whether a model can generate a new view of a scene from
+**six RGB images and a spatial instruction**. Some instructions specify a
+camera movement. Others ask the model to find an object or infer a viewpoint
+from several clues. The model sees neither camera poses nor depth maps.
 
-The benchmark covers **1,500 cases across 513 scenes** from ScanNet, ScanNet++
-and ARKitScenes. Each case has three nested sets of input views (C3, C6, C10).
-The standard evaluation uses six views. The context study runs the same cases
-with all three sets, for 4,500 predictions per model.
+We compare each prediction with a real photo taken from the requested
+viewpoint. MindView-Bench covers **1,500 cases across 513 scenes** from
+ScanNet, ScanNet++ and ARKitScenes.
 
 ## 📁 Where to start
 
 | Goal | Guide |
 | --- | --- |
-| Evaluate BAGEL-SFT on 1,500 cases | [Set up and run C6](#download-resources) |
+| Evaluate BAGEL-SFT on 1,500 cases | [Run MindView-Bench](#download-resources) |
 | Evaluate my own predictions | [Import predictions](evaluation/README.md#evaluate-images-generated-outside-this-repository) |
-| Compare models or vary the number of views | [Evaluation protocols](evaluation/README.md#inputs-and-protocols) |
+| Vary the number of input views | [Context Scaling](evaluation/context_scaling/README.md) |
 | Fine-tune BAGEL on 20,000 examples | [Training](sft/README.md) |
 | Test spatial understanding | [SAT-v2, MMSI-Bench and MindCube-Tiny](understanding/README.md) |
 | Inspect the six scores | [Metrics](evaluation/benchmarker_metrics/README.md) and [VGGT](vggt/README.md) |
@@ -57,7 +55,7 @@ with all three sets, for 4,500 predictions per model.
 ## 🚀 Evaluate MindView
 
 Run the commands from the repository root on Linux with Bash and Python 3.10.
-You can check the 4,500 benchmark records and preview a ten-case sample
+You can check the benchmark index and preview ten examples
 before downloading any images or weights.
 
 ```bash
@@ -108,28 +106,24 @@ cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
 
-**Already have a config?** The copy command keeps it. Values in `config.env`
-override command-line environment variables. For the examples below, leave
-the input, protocol and output overrides commented as in the template.
+The copy command keeps any existing config. For a standard run, leave the
+optional input and output settings at their defaults.
 
-### Run C6
+### Run evaluation
 
-Start with [ten cases](evaluation/README.md#reproducible-ten-example-smoke-test)
-to check your setup. For the full 1,500-case evaluation, run the following command.
+After setup, run generation, scoring and reporting with one command.
 
 ```bash
-INPUT_JSON="$PWD/resources/MindView-Bench/data/test.jsonl" \
-VGGT_CANONICAL_JSON="$PWD/evaluation/data/merged_dataset_final.jsonl" \
-REPORT_PROTOCOL=selected OUTPUTS_ROOT="$PWD/outputs/official_c6" \
 bash evaluation/run.sh all bagel-sft-final
 ```
 
-Read `outputs/official_c6/reports/scores_by_model.csv` for the overall score.
+Read `outputs/evaluation/reports/scores_by_model.csv` for the overall score.
 Each task has equal weight. **Avg6** averages DINO-I, Semantic, Spatial,
 Quality, VGGT-RScore and VGGT-TScore.
 
-The [context study](evaluation/README.md#run-existing-models) compares BAGEL and
-BAGEL-SFT at three, six and ten views.
+For a shorter run, try the [ten-case example](evaluation/README.md#quick-example).
+The [evaluation guide](evaluation/README.md) also shows how to compare models
+and run each stage separately.
 
 ## 🧠 Train BAGEL-SFT
 

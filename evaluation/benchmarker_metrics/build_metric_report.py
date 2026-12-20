@@ -21,9 +21,9 @@ from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Sequence,
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_CONFIG = SCRIPT_DIR / "metric_report_config.json"
-DEFAULT_DATASET = SCRIPT_DIR.parent / "data" / "merged_dataset_final.jsonl"
-DEFAULT_METRICS_ROOT = SCRIPT_DIR.parents[1] / "outputs/metrics"
-DEFAULT_OUTPUT = SCRIPT_DIR.parents[1] / "outputs/reports"
+REPO_ROOT = SCRIPT_DIR.parents[1]
+CANONICAL_DATASET = SCRIPT_DIR.parent / "data/merged_dataset_final.jsonl"
+DEFAULT_DATASET = REPO_ROOT / "resources/MindView-Bench/data/test.jsonl"
 
 
 class ReportError(RuntimeError):
@@ -926,9 +926,9 @@ def report_readme(models: Sequence[str], num_samples: int, score_names: Sequence
 
 ## Reading the tables
 
-Samples carry equal weight within each task. For each view count, we average
-the task means. The full study then averages C3, C6 and C10 equally.
-Subset reports use only the tasks and view counts present in the input.
+Average the samples in each task, then give each task equal weight.
+For subsets, only the tasks present in the input contribute to the score.
+When comparing different numbers of views, each setting has equal weight.
 
 DINO-I is the cosine similarity multiplied by 100 without clipping. We average
 VGGT-RScore and VGGT-TScore after converting each sample's error to a score.
@@ -1079,15 +1079,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Check per-sample metrics and report scores averaged across tasks."
     )
-    parser.add_argument("--dataset-jsonl", type=Path, default=DEFAULT_DATASET)
-    parser.add_argument("--metrics-root", type=Path, default=DEFAULT_METRICS_ROOT)
+    parser.add_argument("--dataset-jsonl", type=Path, help="Defaults to the MindView-Bench test split.")
+    parser.add_argument("--metrics-root", type=Path)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--output-dir", type=Path)
     parser.add_argument(
-        "--protocol", choices=("paper", "selected"), default="paper",
-        help="Use paper for all 4,500 records or selected for the cases in --dataset-jsonl.",
+        "--protocol", choices=("paper", "selected"),
+        help="Use selected for standard evaluation or paper for the context scaling study.",
     )
-    parser.add_argument("--canonical-jsonl", type=Path, default=DEFAULT_DATASET,
+    parser.add_argument("--canonical-jsonl", type=Path, default=CANONICAL_DATASET,
                         help="Full benchmark index for checking sample IDs and the six core views.")
     parser.add_argument(
         "--models",
@@ -1138,13 +1138,19 @@ def validate_selected_identity(records: Sequence[Mapping[str, Any]], canonical: 
 
 
 def selected_protocol_config(config: Mapping[str, Any], dataset: Path,
-                             canonical: Path = DEFAULT_DATASET) -> Dict[str, Any]:
+                             canonical: Path = CANONICAL_DATASET) -> Dict[str, Any]:
     """Limit the report to the tasks and view counts in the selected rows."""
     effective = copy.deepcopy(config)
     records = [json.loads(line) for line in dataset.read_bytes().splitlines()]
     if not records:
         raise ReportError("Selected benchmark is empty")
-    validate_selected_identity(records, canonical)
+    if dataset.resolve() == DEFAULT_DATASET.resolve():
+        with canonical.open(encoding="utf-8") as index:
+            standard = [row for row in map(json.loads, index) if row["shot"] == 6]
+        if records != standard:
+            raise ReportError("MindView-Bench/data/test.jsonl must match the 1,500 standard cases")
+    else:
+        validate_selected_identity(records, canonical)
     benchmark = effective["benchmark"]
     for field, dimension in (("shot", "shots"), ("dataset", "datasets"), ("task_type", "tasks")):
         values = {normalize(field, row.get(field)) for row in records}
@@ -1173,10 +1179,14 @@ def selected_protocol_config(config: Mapping[str, Any], dataset: Path,
 
 def main() -> int:
     args = build_parser().parse_args()
-    dataset_path = args.dataset_jsonl.expanduser().resolve()
-    metrics_root = args.metrics_root.expanduser().resolve()
+    dataset = args.dataset_jsonl or (CANONICAL_DATASET if args.protocol == "paper" else DEFAULT_DATASET)
+    dataset_path = dataset.expanduser().resolve()
+    if args.protocol is None:
+        args.protocol = "paper" if dataset_path == CANONICAL_DATASET.resolve() else "selected"
+    outputs = REPO_ROOT / "outputs" / ("context_scaling" if args.protocol == "paper" else "evaluation")
+    metrics_root = (args.metrics_root or outputs / "metrics").expanduser().resolve()
     config_path = args.config.expanduser().resolve()
-    output_dir = args.output_dir.expanduser().resolve()
+    output_dir = (args.output_dir or outputs / "reports").expanduser().resolve()
     if not metrics_root.is_dir():
         raise ReportError(f"Metrics root is missing: {metrics_root}")
     if args.check_only and args.overwrite:
@@ -1281,8 +1291,9 @@ def main() -> int:
         candidates = [row for row in model_shot if int(row["shot"]) == int(shot)]
         if candidates:
             leader = min(candidates, key=lambda row: int(row.get("rank", 10**9)))
+            setting = "" if config["benchmark"]["shots"] == [6] else f"C{shot} "
             print(
-                f"[summary] C{shot}: rank-1={leader['model']}, "
+                f"[summary] {setting}rank-1={leader['model']}, "
                 f"{primary_score}={float(leader[primary_score]):.6f}"
             )
     return 0

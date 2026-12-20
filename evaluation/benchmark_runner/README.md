@@ -1,7 +1,7 @@
 # Generate views
 
-Run these commands from the repository root. For BAGEL-SFT, use the six-view
-[benchmark instructions](../../README.md#run-c6). For other generators, see
+Run these commands from the repository root. For BAGEL-SFT, see the
+[benchmark instructions](../../README.md#run-evaluation). For other generators, see
 [model paths](#obtain-generation-resources) and [API models](#api-models).
 
 ## BAGEL and BAGEL-SFT
@@ -71,8 +71,8 @@ For gated repositories such as FLUX.2, request access and sign in with `hf auth 
 - Both SenseNova variants use `SENSENOVA_PYTHON`.
 
 Qwen Image Edit and Emu3.5 use the anchor and a contact sheet. DreamOmni2
-uses the individual views in order. For variable-length C10 inputs, set
-`ALLOW_VARIABLE_CONTEXTS=1` to allow six to ten views.
+uses the individual views in order. See [Context Scaling](../context_scaling/README.md)
+for experiments with other view counts.
 
 ## DreamOmni2
 

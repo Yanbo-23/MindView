@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sample C6 cases by seed and keep the original row order."""
+"""Sample benchmark cases by seed and keep the original row order."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def read_frozen_source(source: Path):
     payload = source.read_bytes()
     release = json.loads((HERE / "data/manifest.json").read_text())
     if sha256(payload) != release["sha256"]:
-        raise ValueError("Source SHA256 differs from the frozen 4,500-record benchmark")
+        raise ValueError("Source SHA256 differs from the benchmark index")
     lines = payload.splitlines(keepends=True)
     rows = [json.loads(line) for line in lines]
     if (len(rows) != release["num_rows"] or any(set(row) != FIELDS for row in rows)
@@ -46,7 +46,7 @@ def plan(source: Path, output: Path, count: int, seed: int):
     payload, rows, lines = read_frozen_source(source)
     candidates = [index for index, row in enumerate(rows) if row["shot"] == 6]
     if len(candidates) != 1500 or not 1 <= count <= len(candidates):
-        raise ValueError("--count must be between 1 and the 1,500 frozen C6 examples")
+        raise ValueError("--count must be between 1 and 1,500")
     # Hash ranking is stable across Python versions and independent of RNG state.
     ranked = sorted(candidates, key=lambda index: (
         sha256(f"{seed}\n{rows[index]['sample_id']}".encode()), rows[index]["sample_id"]))

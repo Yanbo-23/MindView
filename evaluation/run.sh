@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Command-line choices take precedence over paths in an existing config.env.
+context_scaling=0
+subset_json=""
+case "${1:-}" in
+  --context-scaling) context_scaling=1; shift ;;
+  --subset)
+    [[ -n "${2:-}" ]] || { echo "[Error] --subset requires a JSONL file." >&2; exit 2; }
+    subset_json="$2"
+    shift 2
+    ;;
+esac
 source "${HERE}/env.sh"
 phase="${1:-help}"
 (( $# == 0 )) || shift
 if [[ "${phase}" == "help" || "${phase}" == "--help" || "${phase}" == "-h" ]]; then
   cat <<'HELP'
-Usage: bash evaluation/run.sh PHASE [MODEL ...]
+Usage: bash evaluation/run.sh [--subset FILE | --context-scaling] PHASE [MODEL ...]
 
   generate  Save predictions for the selected models.
   metrics   Score predictions with CLIP, DINO, Qwen and VGGT.
@@ -18,9 +29,9 @@ Examples
   bash evaluation/run.sh check
   CONFIG_FILE="$PWD/config.env" bash evaluation/run.sh all bagel-sft-final
 
-Give a model ID to limit generation. The default includes all 12 models.
-For C6 and subsets, set INPUT_JSON, REPORT_PROTOCOL=selected and
-VGGT_CANONICAL_JSON as shown in evaluation/README.md.
+The standard benchmark has 1,500 cases. Specify a model to avoid running all 12.
+Use --subset with a file from evaluation/sample_subset.py.
+For --context-scaling see evaluation/context_scaling/README.md.
 HELP
   exit 0
 fi
@@ -38,7 +49,7 @@ fi
 if [[ "${phase}" == "all" || "${phase}" == "generate" ]]; then bash "${HERE}/run_generate.sh" "$@"; fi
 if [[ "${phase}" == "all" || "${phase}" == "metrics" ]]; then bash "${HERE}/run_metrics.sh" "$@"; fi
 if [[ "${phase}" == "all" || "${phase}" == "report" || "${phase}" == "check" ]]; then
-  args=(--dataset-jsonl "${INPUT_JSON}" --metrics-root "${METRICS_ROOT}" --output-dir "${REPORT_ROOT}" --models "${models}" --protocol "${REPORT_PROTOCOL:-paper}")
+  args=(--dataset-jsonl "${INPUT_JSON}" --metrics-root "${METRICS_ROOT}" --output-dir "${REPORT_ROOT}" --models "${models}" --protocol "${REPORT_PROTOCOL}")
   [[ -z "${REPORT_CONFIG:-}" ]] || args+=(--config "${REPORT_CONFIG}")
   if [[ "${phase}" == "check" ]]; then args+=(--check-only); elif [[ "${REPORT_OVERWRITE:-0}" == "1" ]]; then args+=(--overwrite); fi
   evaluation_python "${PYTHON_BIN}" "${HERE}/benchmarker_metrics/build_metric_report.py" "${args[@]}"

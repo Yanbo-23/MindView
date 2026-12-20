@@ -139,13 +139,15 @@ def import_predictions(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input-jsonl", type=Path, default=Path(os.environ.get("INPUT_JSON", FROZEN_JSONL)))
+    standard = HERE.parent / "resources/MindView-Bench/data/test.jsonl"
+    parser.add_argument("--input-jsonl", type=Path, default=Path(os.environ.get("INPUT_JSON", standard)))
     parser.add_argument("--canonical-jsonl", type=Path, default=FROZEN_JSONL)
     parser.add_argument("--predictions-dir", type=Path, required=True)
     parser.add_argument("--model", required=True, help="Model ID for the metrics and report stages.")
     parser.add_argument("--run-name", default="external")
+    outputs = Path(os.environ.get("OUTPUTS_ROOT", HERE.parent / "outputs/evaluation"))
     parser.add_argument("--generation-root", type=Path,
-                        default=Path(os.environ.get("GENERATION_ROOT", HERE.parent / "outputs/generations")))
+                        default=Path(os.environ.get("GENERATION_ROOT", outputs / "generations")))
     for dataset in ("scannet", "scannetpp", "arkitscenes"):
         parser.add_argument("--" + dataset + "-root", default=os.environ.get(dataset.upper() + "_ROOT", ""))
     parser.add_argument("--data-split", default=os.environ.get("DATA_SPLIT", "val"))

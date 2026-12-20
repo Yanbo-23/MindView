@@ -10,83 +10,72 @@ cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
 
-Edit `config.env` if you use different paths. The launchers read it when
-`CONFIG_FILE` is set. Assignments in the file override shell variables.
-For these examples, leave `INPUT_JSON`, `REPORT_PROTOCOL`, `VGGT_CANONICAL_JSON`
-and the output directory overrides commented in the config. In particular,
-a fixed `INPUT_JSON` would override the ten-case selection below.
-Run `bash evaluation/run.sh check` after setting the paths.
+Edit `config.env` if you use different paths. Keep the same config and
+output directory for generation, scoring and reporting.
 
-## Inputs and protocols
+## Run existing models
 
-Each case has a target photo, an instruction and three nested sets of RGB
-views. C3 uses three views, C6 adds three, and C10 adds another four. Keep
-the target out of the model inputs. Preserve the instruction and view order.
-
-| Run | Input | `REPORT_PROTOCOL` |
-| --- | --- | --- |
-| Standard C6 | [1,500 cases](../README.md#run-c6) from `resources/MindView-Bench/data/test.jsonl` | `selected` |
-| Context study | All 4,500 records in `evaluation/data/merged_dataset_final.jsonl` | `paper` (default) |
-| Small test | C6 rows from `sample_subset.py` | `selected` |
-
-VGGT always scores against the same ten views. For C6 and subsets, set
-`VGGT_CANONICAL_JSON` to the 4,500-record index so VGGT can find them.
-Give each run its own `OUTPUTS_ROOT` to keep predictions and scores together.
-
-### Reproducible ten-example smoke test
+The standard benchmark uses the 1,500 cases in
+`resources/MindView-Bench/data/test.jsonl`. Each model receives six ordered
+photos and an instruction. Keep the target photo out of the inputs.
 
 ```bash
-python evaluation/sample_subset.py --count 10 --seed 42 \
-  --output-jsonl outputs/sample10/input.jsonl
-
-INPUT_JSON="$PWD/outputs/sample10/input.jsonl" \
-VGGT_CANONICAL_JSON="$PWD/evaluation/data/merged_dataset_final.jsonl" \
-REPORT_PROTOCOL=selected OUTPUTS_ROOT="$PWD/outputs/sample10" \
+bash evaluation/run.sh check
 bash evaluation/run.sh all bagel-sft-final
 ```
 
-The sampler ranks IDs by a hash of the seed and ID, then writes the selected
-rows in their original order. Check `outputs/sample10/input.manifest.json` for
-IDs and task counts. Seed 42 covers six of the seven tasks. Use the scores to
-check the pipeline and run all 1,500 cases for a benchmark result.
-
-To check paths on CPU without model weights, run the sampler above, then
-use `dummy`. It labels the first input image with the sample ID and
-saves a copy in a separate directory.
-
-```bash
-INPUT_JSON="$PWD/outputs/sample10/input.jsonl" \
-OUTPUTS_ROOT="$PWD/outputs/cpu-check" API_NUM_WORKERS=1 \
-bash evaluation/run.sh generate dummy
-```
-
-### Run existing models
-
-For the full C3/C6/C10 study, run both BAGEL variants in one command.
-
-```bash
-OUTPUTS_ROOT="$PWD/outputs/context" bash evaluation/run.sh all bagel bagel-sft-final
-```
-
-To run stages separately, keep the same input, protocol and output paths
-for each stage. Specify the model IDs to avoid launching all twelve models.
+The launcher writes predictions, metrics and reports to
+`outputs/evaluation/`. To compare BAGEL and BAGEL-SFT, run the stages
+separately with both model IDs. Set `OUTPUTS_ROOT` to keep this comparison
+separate from the single-model run.
 
 ```bash
 (
   set -e
-  export OUTPUTS_ROOT="$PWD/outputs/context"
+  export OUTPUTS_ROOT="$PWD/outputs/comparison"
   bash evaluation/run.sh generate bagel bagel-sft-final
   bash evaluation/run.sh metrics bagel bagel-sft-final
   bash evaluation/run.sh report bagel bagel-sft-final
 )
 ```
 
-See [model settings](benchmark_runner/README.md) and [metric settings](benchmarker_metrics/README.md)
-for GPU selection, checkpoints and resume options.
+Specify the model IDs to avoid launching all twelve models, including API
+models. See [model settings](benchmark_runner/README.md) and
+[metric settings](benchmarker_metrics/README.md) for checkpoints, GPU selection
+and resume options. To vary the number of input views, see
+[Context Scaling](context_scaling/README.md).
+
+## Quick example
+
+Select ten cases and run the same three stages on that subset.
+
+```bash
+python evaluation/sample_subset.py --count 10 --seed 42 \
+  --output-jsonl outputs/sample10/input.jsonl
+OUTPUTS_ROOT="$PWD/outputs/sample10" \
+  bash evaluation/run.sh --subset outputs/sample10/input.jsonl all bagel-sft-final
+```
+
+The sampler preserves input order and records the IDs and task counts in
+`outputs/sample10/input.manifest.json`. Seed 42 covers six of the seven tasks.
+Use the result to check your setup. For benchmark comparisons, score all
+1,500 cases.
+
+To check image paths on CPU, run the sampler above and use `dummy`. It labels
+a copy of the first input photo with the sample ID.
+
+```bash
+OUTPUTS_ROOT="$PWD/outputs/cpu-check" API_NUM_WORKERS=1 \
+  bash evaluation/run.sh --subset outputs/sample10/input.jsonl generate dummy
+```
+
+The `--subset` option takes precedence over input settings in `config.env`.
+Its default output directory is `outputs/subset/`. For multiple subsets, pick
+a separate `OUTPUTS_ROOT` for each one.
 
 ## Evaluate images generated outside this repository
 
-For C6, put one **512 × 512 RGB PNG** for each of the 1,500 sample IDs
+Put one **512 × 512 RGB PNG** for each of the 1,500 sample IDs
 in `predictions/`. Use `<sample_id>.png` for each filename and keep unrelated
 images in a separate directory.
 Replace `my-model` with a directory name for your method.
@@ -95,9 +84,7 @@ Replace `my-model` with a directory name for your method.
 (
   set -e
   export CONFIG_FILE="$PWD/config.env"
-  export INPUT_JSON="$PWD/resources/MindView-Bench/data/test.jsonl"
-  export VGGT_CANONICAL_JSON="$PWD/evaluation/data/merged_dataset_final.jsonl"
-  export REPORT_PROTOCOL=selected OUTPUTS_ROOT="$PWD/outputs/external_c6"
+  export OUTPUTS_ROOT="$PWD/outputs/external"
   source evaluation/env.sh
 
   "$PYTHON_BIN" evaluation/import_predictions.py \
@@ -108,10 +95,13 @@ Replace `my-model` with a directory name for your method.
 ```
 
 The subshell loads the same paths for the importer and the scoring scripts.
-For a smaller set, change `INPUT_JSON` to the subset file and use a fresh
-`OUTPUTS_ROOT`. To check the files first, run just the import step with
-`--dry-run`. Each import needs a new destination. After a successful import
-you can rerun the last two commands with the same settings.
+For a smaller set, pass `--input-jsonl FILE` to the importer and
+`--subset FILE` before `metrics` and `report`. Use a fresh `OUTPUTS_ROOT`
+and keep it the same across all three steps.
+
+To check the files first, run the import step with `--dry-run`. Each import
+needs a new destination. After a successful import you can rerun the last
+two commands with the same settings.
 
 The importer checks every input row against the benchmark, copies predictions
 unchanged and center-crops the target as the generator does. It writes
@@ -148,10 +138,11 @@ The importer adds these fields to each record in `generation_results.json`.
 
 Read `reports/scores_by_model.csv` under the chosen `OUTPUTS_ROOT`.
 The [scoring guide](benchmarker_metrics/README.md#how-scores-are-computed)
-explains the six scores and how the report weights tasks and view counts.
+explains the six scores and how the report weights tasks.
 
 `bash evaluation/run.sh check` verifies the index checksum and script syntax.
-It also validates an existing metrics directory. Use the CPU example above
+It also checks the test split after download and validates any metrics in the
+selected output directory. Use the CPU example above
 to check image paths. For the test suite, run in the metrics environment.
 
 ```bash

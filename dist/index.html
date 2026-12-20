@@ -88,12 +88,12 @@
 
       <figure class="figure figure-hero">
         <img src="./assets/teaser.png" alt="MindView teaser showing geometry-dominant and semantics-dominant task families, benchmark statistics, and metrics" data-zoomable />
-        <figcaption><strong>MindView.</strong> Given six photos of a room, can a model show what the camera would see after a 30° turn to the left?</figcaption>
+        <figcaption><strong>MindView.</strong> Given photos of a room, can a model show what the camera would see after a 30° turn to the left?</figcaption>
       </figure>
 
       <section class="section" id="overview">
         <h2>Overview</h2>
-        <p>MindView tests how well models understand a scene by asking them to generate a new view. The input is a set of RGB photos and an instruction describing where to move or what to face.</p>
+        <p>MindView tests how well models understand a scene by asking them to generate a new view. Each of the 1,500 cases gives the model six RGB photos and an instruction describing where to move or what to face.</p>
         <p>The model must work out how the photos fit together, infer the camera position and direction, and draw what comes into view. We compare the result with a real photo taken from that viewpoint.</p>
         <div class="stat-strip" aria-label="MindView at a glance">
           <div><strong>1,500</strong><span>benchmark samples</span></div>
@@ -161,26 +161,23 @@
           <img src="./assets/baseline-qualitative.png" alt="Complete qualitative comparison across all seven MindView tasks" data-zoomable />
           <figcaption><strong>Figure 3.</strong> Each row shows the input photos, real target and generated views for one task.</figcaption>
         </figure>
-        <figure class="figure">
-          <img src="./assets/context-budget.png" alt="MindView nested context conditions and training evidence" data-zoomable />
-          <figcaption><strong>Figure 4.</strong> The same cases with three, six and ten input views. Extra views reveal more of the target scene, but generation scores do not always improve.</figcaption>
-        </figure>
         <div class="findings">
+          <div><strong>40.0</strong><span>BAGEL Overall</span></div>
           <div><strong>57.9</strong><span>GPT-Image-2 Overall</span></div>
           <div><strong>64.4</strong><span>BAGEL-SFT Overall</span></div>
           <div><strong>+24.3</strong><span>BAGEL → BAGEL-SFT gain</span></div>
-          <div><strong>88.4 → 92.0%</strong><span>target coverage, C6 → C10</span></div>
         </div>
       </section>
 
       <section class="section" id="release">
         <h2>Release</h2>
-        <p>To evaluate BAGEL-SFT, start with MindView-Bench, the model weights and the evaluation code. You only need MindView-Train for fine-tuning.</p>
+        <p>Follow the <a href="https://github.com/Yanbo-23/MindView#download-resources">setup guide</a> to evaluate BAGEL-SFT on MindView-Bench. You only need MindView-Train for fine-tuning.</p>
         <div class="release-list">
           <a href="https://huggingface.co/datasets/wangyanbo/MindView-Bench" target="_blank" rel="noreferrer"><span>MindView-Bench</span><small>1,500 cases with RGB images and depth maps ↗</small></a>
           <a href="https://huggingface.co/datasets/wangyanbo/MindView-Train" target="_blank" rel="noreferrer"><span>MindView-Train</span><small>20,000 six-view training examples ↗</small></a>
           <a href="https://huggingface.co/wangyanbo/MindView-BAGEL-SFT" target="_blank" rel="noreferrer"><span>MindView-BAGEL-SFT</span><small>BF16 EMA weights for inference ↗</small></a>
           <a href="https://github.com/Yanbo-23/MindView/tree/main/evaluation" target="_blank" rel="noreferrer"><span>Evaluation code</span><small>Generate views, score predictions and compare models ↗</small></a>
+          <a href="https://github.com/Yanbo-23/MindView/tree/main/evaluation/context_scaling" target="_blank" rel="noreferrer"><span>Context Scaling</span><small>Compare the same cases with different numbers of input views ↗</small></a>
           <a href="https://github.com/Yanbo-23/MindView/tree/main/understanding" target="_blank" rel="noreferrer"><span>Spatial-understanding transfer</span><small>Evaluate on SAT-v2, MMSI-Bench and MindCube-Tiny ↗</small></a>
           <a href="https://arxiv.org/abs/2610.28622" target="_blank" rel="noreferrer"><span>Paper</span><small>arXiv abstract, HTML, and citation metadata ↗</small></a>
           <a href="https://arxiv.org/pdf/2610.28622" target="_blank" rel="noreferrer"><span>PDF</span><small>Download the paper from arXiv ↗</small></a>
