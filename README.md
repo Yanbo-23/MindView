@@ -35,6 +35,31 @@
 Models must integrate partial observations of a scene, infer a target viewpoint
 from natural language, and generate a spatially consistent view of the same scene.
 
+### 🏆 Leaderboard
+
+| Open‑Source Models    |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
+| :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
+| SenseNova-U1.5        | **51.3** | **58.0** | **52.8** | **42.6** |     69.7 | **41.7** |     43.2 |
+| FLUX.2                |     49.3 |     52.2 |     49.5 |     39.4 | **80.4** |     35.5 |     38.6 |
+| Qwen-Image-Edit-2511† |     47.9 |     52.4 |     49.2 |     38.6 |     69.5 |     37.2 |     40.3 |
+| Emu3.5†               |     45.0 |     44.9 |     41.0 |     31.2 |     67.2 |     36.0 | **49.9** |
+| SenseNova-U1          |     43.7 |     53.6 |     48.2 |     38.3 |     63.5 |     25.6 |     33.2 |
+| BAGEL                 |     40.0 |     48.3 |     44.5 |     33.6 |     47.1 |     34.7 |     31.9 |
+| DreamOmni2            |     40.0 |     41.7 |     36.0 |     28.8 |     65.5 |     25.2 |     42.7 |
+
+| Closed‑Source Models  |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
+| :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
+| GPT-Image-2           | **57.9** | **63.0** | **61.5** | **49.0** | **84.6** | **49.9** |     39.1 |
+| Nano Banana Pro       |     53.4 |     60.0 |     57.2 |     45.4 |     80.0 |     38.8 |     39.0 |
+| GPT-Image-1.5         |     53.3 |     58.8 |     58.9 |     46.3 |     82.2 |     39.9 |     33.5 |
+| Nano Banana           |     49.7 |     56.5 |     54.0 |     41.7 |     66.2 |     39.0 | **40.7** |
+
+*Best scores in each group are in bold. † denotes tiled input views.*
+
+| Fine‑Tuned (Unranked) |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
+| :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
+| BAGEL-SFT             |     64.4 |     68.0 |     71.0 |     57.1 |     61.8 |     61.7 |     66.5 |
+
 <a name="installation"></a>
 
 ## 🛠️ Installation
