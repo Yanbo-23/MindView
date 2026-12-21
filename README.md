@@ -79,8 +79,7 @@ For evaluation alone, use the published EMA weights.
 ## 🧩 Spatial Understanding
 
 Follow the [spatial understanding guide](understanding/README.md) to test
-BAGEL-SFT on SAT-v2, MMSI-Bench and MindCube-Tiny. It includes a CPU data
-check and the command to score all 2,350 responses.
+BAGEL-SFT on SAT-v2, MMSI-Bench and MindCube-Tiny.
 
 ## 🎯 MindCue
 
