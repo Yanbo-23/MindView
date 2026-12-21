@@ -91,10 +91,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .scores tbody th { font-weight: 400; color: var(--ink-deep); background: var(--paper); }
 .scores tbody tr:hover > * { background: var(--wash); }
 .scores button { width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.scores button::after { content: "↕" / ""; margin-left: 4px; color: #7b92ab; }
 .scores th[aria-sort], .scores button:hover { background: #dceafb; color: #225d9b; }
-.scores th[aria-sort="descending"] button::after { content: "↓" / ""; color: inherit; }
-.scores th[aria-sort="ascending"] button::after { content: "↑" / ""; color: inherit; }
 .scores button:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
 .access { display: inline-block; min-width: 58px; border-radius: 6px; font-size: .8rem; font-weight: 700; line-height: 22px; }
 .access.open { background: #def5eb; color: #106654; }
