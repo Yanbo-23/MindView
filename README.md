@@ -54,9 +54,7 @@ from natural language, and generate a spatially consistent view of the same scen
 | GPT-Image-1.5         |     53.3 |     58.8 |     58.9 |     46.3 |     82.2 |     39.9 |     33.5 |
 | Nano Banana           |     49.7 |     56.5 |     54.0 |     41.7 |     66.2 |     39.0 | **40.7** |
 
-*Best scores in each group are in bold. † denotes tiled input views.*
-
-| Fine‑Tuned (Unranked) |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
+| Fine‑Tuned            |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
 | :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
 | BAGEL-SFT             |     64.4 |     68.0 |     71.0 |     57.1 |     61.8 |     61.7 |     66.5 |
 
