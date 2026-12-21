@@ -80,10 +80,8 @@
       <nav class="section-nav" aria-label="Page sections">
         <a href="#overview">Overview</a>
         <a href="#leaderboard">Leaderboard</a>
-        <a href="#protocol">Protocol</a>
         <a href="#taxonomy">Tasks</a>
-        <a href="#evaluation">Evaluation</a>
-        <a href="#release">Release</a>
+        <a href="#qualitative-results">Qualitative Results</a>
         <a href="#citation">Citation</a>
       </nav>
 
@@ -101,12 +99,23 @@
           <div><strong>7</strong><span>controlled tasks</span></div>
           <div><strong>6</strong><span>primary metrics</span></div>
         </div>
+        <details class="overview-figures">
+          <summary>Benchmark design and dataset statistics</summary>
+          <figure class="figure">
+            <img src="./assets/benchmark-overview.png" width="1475" height="851" loading="lazy" alt="MindView offline construction and model-time interface" data-zoomable />
+            <figcaption><strong>Figure 1.</strong> The five steps used to build each example, from source images to a spatial instruction and its target view.</figcaption>
+          </figure>
+          <figure class="figure figure-small">
+            <img src="./assets/statistics.png" width="2304" height="768" loading="lazy" alt="MindView dataset statistics across ScanNet, ScanNet++, and ARKitScenes" data-zoomable />
+            <figcaption><strong>Figure 2.</strong> Distribution of the 1,500 cases across seven tasks and three datasets.</figcaption>
+          </figure>
+        </details>
       </section>
 
       <section class="section" id="leaderboard">
         <div class="leaderboard-heading">
           <h2>Leaderboard</h2>
-          <a href="#evaluation">Metric definitions ↓</a>
+          <a href="https://github.com/Yanbo-23/MindView/blob/main/evaluation/benchmarker_metrics/README.md#3-evaluation-metrics" target="_blank" rel="noreferrer">Metric definitions</a>
         </div>
         <div class="score-tables" role="region" aria-label="MindView scores" tabindex="0">
           <table class="scores" aria-label="Base model scores">
@@ -207,21 +216,8 @@
         </div>
       </section>
 
-      <section class="section" id="protocol">
-        <h2>Benchmark protocol</h2>
-        <p>We use scene geometry, depth and annotations to check that each instruction identifies a real camera view. The generator sees only the photos and the instruction. We hold back the target photo and camera poses.</p>
-        <figure class="figure">
-          <img src="./assets/benchmark-overview.png" alt="MindView offline construction and model-time interface" data-zoomable />
-          <figcaption><strong>Figure 1.</strong> The five steps used to build each example, from source images to a spatial instruction and its target view.</figcaption>
-        </figure>
-        <figure class="figure figure-small">
-          <img src="./assets/statistics.png" alt="MindView dataset statistics across ScanNet, ScanNet++, and ARKitScenes" data-zoomable />
-          <figcaption><strong>Figure 2.</strong> Distribution of the 1,500 cases across seven tasks and three datasets.</figcaption>
-        </figure>
-      </section>
-
       <section class="section" id="taxonomy">
-        <h2>Task taxonomy</h2>
+        <h2>Task Taxonomy</h2>
         <p>Three tasks specify how to move the camera. The other four require the model to locate objects, reason about their relationships or combine several scene clues.</p>
         <div class="taxonomy-list">
           <div class="taxonomy-family direct">
@@ -244,43 +240,12 @@
         </div>
       </section>
 
-      <section class="section" id="evaluation">
-        <h2>Evaluation</h2>
-        <p>We average scores within each task and give all seven tasks equal weight. The overall score is the mean of the six metrics below. The quality judge sees only the generated image.</p>
-        <div class="metric-table-wrap">
-          <table class="metric-table">
-            <thead><tr><th>Component</th><th>What it measures</th><th>Evaluator</th></tr></thead>
-            <tbody>
-              <tr><th>DINO-I</th><td>Image-level visual content fidelity</td><td>DINOv2-Large</td></tr>
-              <tr><th>Semantic</th><td>Scene entities and relations</td><td>Qwen3-VL judge</td></tr>
-              <tr><th>Spatial</th><td>Viewpoint, layout, and visible arrangement</td><td>Qwen3-VL judge</td></tr>
-              <tr><th>Quality</th><td>Internal coherence and rendering defects</td><td>Qwen3-VL judge</td></tr>
-              <tr><th>RScore</th><td>Relative target-view rotation consistency</td><td>VGGT</td></tr>
-              <tr><th>TScore</th><td>Target-view translation consistency</td><td>VGGT</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note"><strong>Auxiliary metric.</strong> We report CLIP-I separately. Higher values are better for all six primary metrics.</p>
+      <section class="section" id="qualitative-results">
+        <h2>Qualitative Results</h2>
         <figure class="figure">
           <img src="./assets/baseline-qualitative.png" alt="Complete qualitative comparison across all seven MindView tasks" data-zoomable />
           <figcaption><strong>Figure 3.</strong> Each row shows the input photos, real target and generated views for one task.</figcaption>
         </figure>
-      </section>
-
-      <section class="section" id="release">
-        <h2>Release</h2>
-        <p>Follow the <a href="https://github.com/Yanbo-23/MindView#1-preparation">setup guide</a> to evaluate BAGEL-SFT on MindView-Bench. You only need MindView-Train for fine-tuning.</p>
-        <div class="release-list">
-          <a href="https://huggingface.co/datasets/wangyanbo/MindView-Bench" target="_blank" rel="noreferrer"><span>MindView-Bench</span><small>1,500 cases with RGB images and depth maps ↗</small></a>
-          <a href="https://huggingface.co/datasets/wangyanbo/MindView-Train" target="_blank" rel="noreferrer"><span>MindView-Train</span><small>20,000 six-view training examples ↗</small></a>
-          <a href="https://huggingface.co/wangyanbo/MindView-BAGEL-SFT" target="_blank" rel="noreferrer"><span>MindView-BAGEL-SFT</span><small>BF16 EMA weights for inference ↗</small></a>
-          <a href="https://github.com/Yanbo-23/MindView/tree/main/evaluation" target="_blank" rel="noreferrer"><span>Evaluation code</span><small>Generate views, score predictions and compare models ↗</small></a>
-          <a href="https://github.com/Yanbo-23/MindView/tree/main/evaluation/context_scaling" target="_blank" rel="noreferrer"><span>Context Scaling</span><small>Compare the same cases with different numbers of input views ↗</small></a>
-          <a href="https://github.com/Yanbo-23/MindView/tree/main/understanding" target="_blank" rel="noreferrer"><span>Spatial-understanding transfer</span><small>Evaluate on SAT-v2, MMSI-Bench and MindCube-Tiny ↗</small></a>
-          <a href="https://arxiv.org/abs/2610.28622" target="_blank" rel="noreferrer"><span>Paper</span><small>arXiv abstract, HTML, and citation metadata ↗</small></a>
-          <a href="https://arxiv.org/pdf/2610.28622" target="_blank" rel="noreferrer"><span>PDF</span><small>Download the paper from arXiv ↗</small></a>
-        </div>
-        <p class="release-status"><strong>MindCue</strong> selects additional views for each query without further training. <a href="https://github.com/Yanbo-23/MindView/tree/main/mindcue">View code and instructions ↗</a></p>
       </section>
 
       <section class="section" id="citation">

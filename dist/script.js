@@ -1,14 +1,19 @@
 (() => {
   const links = [...document.querySelectorAll('.section-nav a')];
-  const sections = links.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
-  if (!('IntersectionObserver' in window)) return;
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      links.forEach((link) => link.classList.toggle('current', link.getAttribute('href') === `#${entry.target.id}`));
+  const sections = links.map(link => document.querySelector(link.hash)).filter(Boolean);
+  function updateNavigation() {
+    const marker = window.innerHeight / 4;
+    const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+    const current = atBottom ? sections.at(-1) : sections.find(section => {
+      const { top, bottom } = section.getBoundingClientRect();
+      return top <= marker && bottom > marker;
     });
-  }, { rootMargin: '-20% 0px -68% 0px', threshold: 0 });
-  sections.forEach((section) => observer.observe(section));
+    links.forEach(link => link.classList.toggle('current', link.hash === `#${current?.id}`));
+  }
+  window.addEventListener('scroll', updateNavigation, { passive: true });
+  window.addEventListener('resize', updateNavigation);
+  window.addEventListener('load', updateNavigation);
+  updateNavigation();
 })();
 
 (() => {
