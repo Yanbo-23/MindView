@@ -10,3 +10,26 @@
   }, { rootMargin: '-20% 0px -68% 0px', threshold: 0 });
   sections.forEach((section) => observer.observe(section));
 })();
+
+(() => {
+  const table = document.querySelector('#leaderboard .scores');
+  if (!table) return;
+
+  const body = table.tBodies[0];
+  const rows = [...body.rows];
+  const metrics = [...table.tHead.rows[0].cells].slice(2);
+  for (const header of metrics) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = header.textContent;
+    header.replaceChildren(button);
+    button.addEventListener('click', () => {
+      const ascending = header.getAttribute('aria-sort') === 'descending';
+      const score = row => Number(row.cells[header.cellIndex].textContent);
+      const sorted = [...rows].sort((a, b) => (ascending ? 1 : -1) * (score(a) - score(b)));
+      body.append(...sorted);
+      table.querySelector('th[aria-sort]').removeAttribute('aria-sort');
+      header.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+    });
+  }
+})();

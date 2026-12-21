@@ -78,12 +78,27 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .metric-table tbody td:last-child { color: #55718c; white-space: nowrap; }
 .note { max-width: none !important; margin-top: 23px !important; padding: 12px 16px; border-left: 3px solid var(--gold); background: var(--gold-soft); color: #766548 !important; font-size: .86rem; }
 .note strong { color: #655331; }
-.findings { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 37px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.findings div { padding: 18px 16px 17px 0; border-right: 1px solid var(--line); }
-.findings div + div { padding-left: 16px; }
-.findings div:last-child { border-right: 0; }
-.findings strong { display: block; color: var(--ink-deep); font-family: Georgia, serif; font-size: 1.65rem; font-weight: 400; line-height: 1.2; }
-.findings span { display: block; margin-top: 5px; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.leaderboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 23px; }
+.leaderboard-heading h2 { margin: 0; }
+.leaderboard-heading a { font-size: .86rem; }
+.score-tables { overflow-x: auto; container-type: inline-size; scroll-padding-left: 202px; }
+.scores { min-width: 890px; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.scores + .scores { margin-top: 18px; }
+.scores th, .scores td { text-align: center; padding: 8px 4px; vertical-align: middle; }
+.scores th:first-child { position: sticky; left: 0; z-index: 1; width: 202px; text-align: left; padding-left: 15px; }
+.scores thead th { height: 44px; padding: 0; text-transform: none; font-size: .84rem; letter-spacing: normal; color: #415b75; }
+.scores thead th:nth-child(2) { width: 92px; }
+.scores tbody th { font-weight: 400; color: var(--ink-deep); background: var(--paper); }
+.scores tbody tr:hover > * { background: var(--wash); }
+.scores button { width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.scores button::after { content: "↕" / ""; margin-left: 4px; color: #7b92ab; }
+.scores th[aria-sort], .scores button:hover { background: #dceafb; color: #225d9b; }
+.scores th[aria-sort="descending"] button::after { content: "↓" / ""; color: inherit; }
+.scores th[aria-sort="ascending"] button::after { content: "↑" / ""; color: inherit; }
+.scores button:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
+.access { display: inline-block; min-width: 58px; border-radius: 6px; font-size: .8rem; font-weight: 700; line-height: 22px; }
+.access.open { background: #def5eb; color: #106654; }
+.access.closed { background: #eaf0fa; color: #405985; }
 .release-list { margin-top: 27px; border-top: 1px solid var(--line); }
 .release-list a { display: grid; grid-template-columns: 230px 1fr; gap: 24px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 .release-list a span { color: var(--ink-deep); font-family: Georgia, serif; font-size: 1.04rem; }
@@ -115,12 +130,17 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   .stat-strip div:nth-child(3) { padding-left: 0; }
   .stat-strip div:nth-child(4) { border-right: 0; }
   .taxonomy-list { grid-template-columns: 1fr; gap: 29px; }
-  .findings { grid-template-columns: repeat(2, 1fr); }
-  .findings div:nth-child(2) { border-right: 0; }
-  .findings div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .findings div:nth-child(3) { padding-left: 0; }
-  .findings div:nth-child(4) { border-right: 0; }
+  .score-tables { scroll-padding-left: 144px; }
+  .scores { min-width: 810px; font-size: .85rem; }
+  .scores th:first-child { width: 144px; padding-left: 9px; box-shadow: 1px 0 var(--line); }
+  .scores thead th:nth-child(2) { width: 76px; }
+  .scores thead th { font-size: .78rem; }
   .release-list a { grid-template-columns: 1fr; gap: 2px; }
   .footer { flex-direction: column; gap: 8px; }
+}
+@container (max-width: 390px) {
+  /* Keep Model, Access and Overall in view before horizontal scrolling. */
+  .scores { min-width: calc(100cqi + 6 * 84px); }
+  .scores th:first-child { width: calc(100cqi - 76px - 84px - 2px); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

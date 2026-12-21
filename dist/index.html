@@ -79,6 +79,7 @@
 
       <nav class="section-nav" aria-label="Page sections">
         <a href="#overview">Overview</a>
+        <a href="#leaderboard">Leaderboard</a>
         <a href="#protocol">Protocol</a>
         <a href="#taxonomy">Tasks</a>
         <a href="#evaluation">Evaluation</a>
@@ -99,6 +100,110 @@
           <div><strong>513</strong><span>indoor scenes</span></div>
           <div><strong>7</strong><span>controlled tasks</span></div>
           <div><strong>6</strong><span>primary metrics</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="leaderboard">
+        <div class="leaderboard-heading">
+          <h2>Leaderboard</h2>
+          <a href="#evaluation">Metric definitions ↓</a>
+        </div>
+        <div class="score-tables" role="region" aria-label="MindView scores" tabindex="0">
+          <table class="scores" aria-label="Base model scores">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Access</th>
+                <th scope="col" aria-sort="descending">Overall</th>
+                <th scope="col">DINO-I</th>
+                <th scope="col">Semantic</th>
+                <th scope="col">Spatial</th>
+                <th scope="col">Quality</th>
+                <th scope="col">RScore</th>
+                <th scope="col">TScore</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">GPT-Image-2</th>
+                <td><span class="access closed">Closed</span></td>
+                <td><b>57.9</b></td> <td><b>63.0</b></td> <td><b>61.5</b></td> <td><b>49.0</b></td> <td><b>84.6</b></td> <td><b>49.9</b></td> <td>39.1</td>
+              </tr>
+              <tr>
+                <th scope="row">Nano Banana Pro</th>
+                <td><span class="access closed">Closed</span></td>
+                <td>53.4</td> <td>60.0</td> <td>57.2</td> <td>45.4</td> <td>80.0</td> <td>38.8</td> <td>39.0</td>
+              </tr>
+              <tr>
+                <th scope="row">GPT-Image-1.5</th>
+                <td><span class="access closed">Closed</span></td>
+                <td>53.3</td> <td>58.8</td> <td>58.9</td> <td>46.3</td> <td>82.2</td> <td>39.9</td> <td>33.5</td>
+              </tr>
+              <tr>
+                <th scope="row">SenseNova-U1.5</th>
+                <td><span class="access open">Open</span></td>
+                <td>51.3</td> <td>58.0</td> <td>52.8</td> <td>42.6</td> <td>69.7</td> <td>41.7</td> <td>43.2</td>
+              </tr>
+              <tr>
+                <th scope="row">Nano Banana</th>
+                <td><span class="access closed">Closed</span></td>
+                <td>49.7</td> <td>56.5</td> <td>54.0</td> <td>41.7</td> <td>66.2</td> <td>39.0</td> <td>40.7</td>
+              </tr>
+              <tr>
+                <th scope="row">FLUX.2</th>
+                <td><span class="access open">Open</span></td>
+                <td>49.3</td> <td>52.2</td> <td>49.5</td> <td>39.4</td> <td>80.4</td> <td>35.5</td> <td>38.6</td>
+              </tr>
+              <tr>
+                <th scope="row">Qwen-Image-Edit-2511<sup title="Tiled input views">†</sup></th>
+                <td><span class="access open">Open</span></td>
+                <td>47.9</td> <td>52.4</td> <td>49.2</td> <td>38.6</td> <td>69.5</td> <td>37.2</td> <td>40.3</td>
+              </tr>
+              <tr>
+                <th scope="row">Emu3.5<sup title="Tiled input views">†</sup></th>
+                <td><span class="access open">Open</span></td>
+                <td>45.0</td> <td>44.9</td> <td>41.0</td> <td>31.2</td> <td>67.2</td> <td>36.0</td> <td><b>49.9</b></td>
+              </tr>
+              <tr>
+                <th scope="row">SenseNova-U1</th>
+                <td><span class="access open">Open</span></td>
+                <td>43.7</td> <td>53.6</td> <td>48.2</td> <td>38.3</td> <td>63.5</td> <td>25.6</td> <td>33.2</td>
+              </tr>
+              <tr>
+                <th scope="row">BAGEL</th>
+                <td><span class="access open">Open</span></td>
+                <td>40.0</td> <td>48.3</td> <td>44.5</td> <td>33.6</td> <td>47.1</td> <td>34.7</td> <td>31.9</td>
+              </tr>
+              <tr>
+                <th scope="row">DreamOmni2</th>
+                <td><span class="access open">Open</span></td>
+                <td>40.0</td> <td>41.7</td> <td>36.0</td> <td>28.8</td> <td>65.5</td> <td>25.2</td> <td>42.7</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="scores" aria-label="Fine-tuned model scores">
+            <thead>
+              <tr>
+                <th scope="col">Fine-Tuned</th>
+                <th scope="col">Access</th>
+                <th scope="col">Overall</th>
+                <th scope="col">DINO-I</th>
+                <th scope="col">Semantic</th>
+                <th scope="col">Spatial</th>
+                <th scope="col">Quality</th>
+                <th scope="col">RScore</th>
+                <th scope="col">TScore</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">BAGEL-SFT</th>
+                <td><span class="access open">Open</span></td>
+                <td>64.4</td> <td>68.0</td> <td>71.0</td> <td>57.1</td> <td>61.8</td> <td>61.7</td> <td>66.5</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -160,12 +265,6 @@
           <img src="./assets/baseline-qualitative.png" alt="Complete qualitative comparison across all seven MindView tasks" data-zoomable />
           <figcaption><strong>Figure 3.</strong> Each row shows the input photos, real target and generated views for one task.</figcaption>
         </figure>
-        <div class="findings">
-          <div><strong>40.0</strong><span>BAGEL Overall</span></div>
-          <div><strong>57.9</strong><span>GPT-Image-2 Overall</span></div>
-          <div><strong>64.4</strong><span>BAGEL-SFT Overall</span></div>
-          <div><strong>+24.3</strong><span>BAGEL → BAGEL-SFT gain</span></div>
-        </div>
       </section>
 
       <section class="section" id="release">
