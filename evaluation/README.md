@@ -70,8 +70,8 @@ Replace `my-model` with a short name for your method, using no spaces.
 
 | Method | Score report |
 | --- | --- |
-| BAGEL-SFT | `outputs/evaluation/reports/scores_by_model.csv` |
-| Your predictions | `outputs/external/reports/scores_by_model.csv` |
+| BAGEL-SFT | `outputs/evaluation/reports/bagel-sft-final/scores_by_model.csv` |
+| Your predictions | `outputs/external/reports/my-model/scores_by_model.csv` |
 
 **Avg6** averages the [six metrics](benchmarker_metrics/README.md#how-scores-are-computed).
 Each of the seven tasks has equal weight.

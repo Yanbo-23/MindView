@@ -155,8 +155,8 @@ using one 512 × 512 RGB PNG per MindView-Bench sample.
 
 ### 3. Results
 
-- BAGEL — `outputs/evaluation/reports/scores_by_model.csv`
-- Your predictions — `outputs/external/reports/scores_by_model.csv`
+- BAGEL — `outputs/evaluation/reports/bagel/scores_by_model.csv`
+- Your predictions — `outputs/external/reports/my-model/scores_by_model.csv`
 
 ## 🧠 Training
 

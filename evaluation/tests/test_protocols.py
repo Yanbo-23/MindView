@@ -78,7 +78,8 @@ print(json.dumps([sys.argv[1:], os.environ["SHOTS"], os.environ.get("VGGT_CANONI
         assert argv[argv.index("--dataset-jsonl") + 1] == str(source)
         assert argv[argv.index("--protocol") + 1] == protocol
         assert argv[argv.index("--metrics-root") + 1] == str(output / "metrics")
-        assert argv[argv.index("--output-dir") + 1] == str(output / "reports")
+        assert argv[argv.index("--reports-root") + 1] == str(output / "reports")
+        assert "--output-dir" not in argv
         assert actual_shots == shots
         if protocol == "selected":
             assert reference == str(index)

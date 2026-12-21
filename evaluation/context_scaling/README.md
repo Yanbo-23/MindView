@@ -28,7 +28,8 @@ To compare both BAGEL models, replace `bagel-sft-final` with `bagel bagel-sft-fi
 
 ## Read the results
 
-Open `outputs/context_scaling/reports/` to compare the [six metrics and Avg6](../benchmarker_metrics/README.md#how-scores-are-computed).
+Open `outputs/context_scaling/reports/bagel-sft-final/` to compare the [six metrics and Avg6](../benchmarker_metrics/README.md#how-scores-are-computed).
+For both models, open the `bagel+bagel-sft-final/` folder instead.
 
 | File | What it shows |
 | --- | --- |

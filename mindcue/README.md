@@ -28,4 +28,4 @@ then evaluate them on the same views saved in `outputs/mindcue/contexts.jsonl`.
 bash mindcue/evaluate.sh
 ```
 
-Results are saved in `outputs/mindcue/reports/scores_by_model.csv`.
+Results are saved in `outputs/mindcue/reports/bagel+bagel-sft-final/scores_by_model.csv`.

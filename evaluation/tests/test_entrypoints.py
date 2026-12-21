@@ -111,19 +111,23 @@ def test_selected_protocol_preserves_frozen_identity_and_core(tmp_path):
         report.selected_protocol_config(config, path)
 
 
-def test_report_selected_model_cli_reads_complete_metrics_and_writes_outside_source(tmp_path):
-    row, input_json = selected_input(tmp_path)
-    metrics = tmp_path / "metrics"
+def write_model_metrics(metrics, row, model):
     for source, values in {
         "clip_dino": {"dino_i": .75},
         "qwen_vl": dict(semantic_score_100=70, spatial_score_100=60, visual_quality_score_100=80,
                         judge_version="qwen_judge_v2", parse_success=True, fidelity_parse_success=True, quality_parse_success=True),
         "vggt": dict(rscore_0_100=90, tscore_0_100=85, num_contexts=10, context_source_shot=10, trans_error_unit="m")
     }.items():
-        directory = metrics / "bagel" / source
+        directory = metrics / model / source
         directory.mkdir(parents=True)
-        result = dict(row, model="bagel", metric_success=True, metric_config_sha256=source, **values)
+        result = dict(row, model=model, metric_success=True, metric_config_sha256=source, **values)
         (directory / "results.json").write_text(json.dumps([result]))
+
+
+def test_report_selected_model_cli_reads_complete_metrics_and_writes_outside_source(tmp_path):
+    row, input_json = selected_input(tmp_path)
+    metrics = tmp_path / "metrics"
+    write_model_metrics(metrics, row, "bagel")
     env = dict(os.environ, PYTHON_BIN=sys.executable, INPUT_JSON=str(input_json), METRICS_ROOT=str(metrics),
                REPORT_ROOT=str(tmp_path / "reports"), REPORT_PROTOCOL="selected", CONFIG_FILE="")
     completed = subprocess.run(["bash", str(EVALUATION / "run.sh"), "report", "bagel"], env=env,
@@ -132,6 +136,43 @@ def test_report_selected_model_cli_reads_complete_metrics_and_writes_outside_sou
     result = json.loads((tmp_path / "reports/scores_by_model.json").read_text())["rows"][0]
     assert result["avg6"] == pytest.approx(460 / 6)
     assert result["num_samples"] == 1
+
+
+def test_reports_are_isolated_by_model_and_protect_existing_results(tmp_path):
+    row, input_json = selected_input(tmp_path)
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    legacy = reports / "scores_by_model.csv"
+    legacy.write_text("previous report\n")
+    models = ("bagel", "bagel-sft-final")
+
+    def run_report(*ids, **settings):
+        env = dict(PATH=os.environ["PATH"], PYTHON_BIN=sys.executable, INPUT_JSON=str(input_json),
+                   OUTPUTS_ROOT=str(tmp_path), **settings)
+        return subprocess.run(["bash", str(EVALUATION / "run.sh"), "report", *ids],
+                              env=env, text=True, capture_output=True)
+
+    for model in models:
+        write_model_metrics(tmp_path / "metrics", row, model)
+        run = run_report(model)
+        assert run.returncode == 0, run.stderr
+        summary = json.loads((reports / model / "report_summary.json").read_text())
+        assert summary["models"] == [model]
+
+    prior = (reports / "bagel/scores_by_model.csv").read_bytes()
+    joint = run_report(*reversed(models))
+    assert joint.returncode == 0, joint.stderr
+    combined = reports / "bagel+bagel-sft-final/report_summary.json"
+    assert json.loads(combined.read_text())["models"] == list(models)
+    for ids in [("bagel",), models, ("all",)]:
+        repeated = run_report(*ids)
+        assert repeated.returncode != 0 and "Output exists" in repeated.stderr
+
+    replaced = run_report("bagel-sft-final", REPORT_OVERWRITE="1")
+    assert replaced.returncode == 0, replaced.stderr
+    assert legacy.read_text() == "previous report\n"
+    assert (reports / "bagel/scores_by_model.csv").read_bytes() == prior
+    assert combined.is_file()
 
 
 def test_dreamomni_missing_upstream_runtime_fails_without_inference(tmp_path):

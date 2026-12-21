@@ -17,6 +17,7 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Sequence, Tuple
+from urllib.parse import quote
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -1056,11 +1057,34 @@ def write_report_tree(
     )
 
 
+def report_folder(models: Sequence[str]) -> str:
+    """Use the same folder for a model selection regardless of argument order."""
+    name = "+".join(quote(model, safe="") for model in sorted(models))
+    # Leave room for the temporary suffix used during publication.
+    if len(name) > 200:
+        return "models++" + sha256_bytes(name.encode())
+    return name
+
+
+def check_report_destination(output_dir: Path, overwrite: bool) -> None:
+    if output_dir.is_symlink():
+        raise ReportError(f"Report output must not be a symbolic link: {output_dir}")
+    if not output_dir.exists():
+        return
+    if not overwrite:
+        raise ReportError(f"Output exists: {output_dir}. Choose a new REPORT_ROOT or --output-dir.")
+    if output_dir.is_dir() and not any(output_dir.iterdir()):
+        return
+    # A legacy report may now contain other models' reports. Never replace the parent.
+    manifest = output_dir / "report_manifest.json"
+    if not manifest.is_file() or any(p.is_dir() for p in output_dir.iterdir()):
+        raise ReportError(f"Refusing to replace a directory that is not a single report: {output_dir}")
+
+
 def atomic_publish(staging: Path, output_dir: Path, overwrite: bool) -> None:
-    if output_dir.exists() and not overwrite:
-        raise ReportError(f"Output exists; pass --overwrite to replace it: {output_dir}")
+    check_report_destination(output_dir, overwrite)
     backup: Path | None = None
-    if output_dir.exists():
+    if overwrite and output_dir.exists():
         backup = output_dir.parent / f".{output_dir.name}.backup-{os.getpid()}"
         if backup.exists():
             raise ReportError(f"Unexpected report backup already exists: {backup}")
@@ -1082,7 +1106,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dataset-jsonl", type=Path, help="Defaults to the MindView-Bench test split.")
     parser.add_argument("--metrics-root", type=Path)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--output-dir", type=Path)
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument("--reports-root", type=Path, help="Parent directory for per-model reports.")
+    destination.add_argument("--output-dir", type=Path, help="Exact directory for this report.")
     parser.add_argument(
         "--protocol", choices=("paper", "selected"),
         help="Use selected for standard evaluation or paper for the context scaling study.",
@@ -1186,15 +1212,10 @@ def main() -> int:
     outputs = REPO_ROOT / "outputs" / ("context_scaling" if args.protocol == "paper" else "evaluation")
     metrics_root = (args.metrics_root or outputs / "metrics").expanduser().resolve()
     config_path = args.config.expanduser().resolve()
-    output_dir = (args.output_dir or outputs / "reports").expanduser().resolve()
     if not metrics_root.is_dir():
         raise ReportError(f"Metrics root is missing: {metrics_root}")
     if args.check_only and args.overwrite:
         raise ReportError("--check-only and --overwrite are mutually exclusive")
-    if not args.check_only and output_dir.exists() and not args.overwrite:
-        raise ReportError(f"Output exists; pass --overwrite to replace it: {output_dir}")
-    if output_dir == metrics_root:
-        raise ReportError("Report output must not replace the raw metrics root")
 
     config, config_digest = load_json(config_path)
     if not isinstance(config, dict):
@@ -1217,6 +1238,13 @@ def main() -> int:
         list(source_specs),
         args.models,
     )
+    reports_root = args.reports_root or outputs / "reports"
+    output_dir = (args.output_dir or reports_root / report_folder(models)).expanduser()
+    if not args.check_only:
+        check_report_destination(output_dir, args.overwrite)
+    output_dir = output_dir.resolve()
+    if output_dir == metrics_root:
+        raise ReportError("Report output must not replace the raw metrics root")
     model_roots = [(metrics_root / model).resolve() for model in models]
     if any(output_dir == root or root in output_dir.parents for root in model_roots):
         raise ReportError("Report output must not be inside a raw model metric directory")

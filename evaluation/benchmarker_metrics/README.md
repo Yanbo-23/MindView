@@ -74,5 +74,12 @@ Compute each score per image, average within each task, then average the seven t
 
 ## 4. Results
 
-Compare models in `outputs/evaluation/reports/scores_by_model.csv`.
+Each model has its own folder under `outputs/evaluation/reports/`.
+To compare two models you've already scored, run
+
+```bash
+bash evaluation/run.sh report bagel bagel-sft-final
+```
+
+Open `outputs/evaluation/reports/bagel+bagel-sft-final/scores_by_model.csv`.
 Use the full-precision CSV for analysis and `.paper.csv` for rounded values.

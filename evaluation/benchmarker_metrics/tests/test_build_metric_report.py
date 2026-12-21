@@ -143,6 +143,29 @@ def test_model_discovery_adds_new_complete_model_without_code_changes(tmp_path: 
     assert selected == ["existing", "new-model"]
 
 
+def test_report_folder_distinguishes_custom_ids_and_long_selections():
+    assert report.report_folder(["model+v2"]) != report.report_folder(["model", "v2"])
+    models = [f"model-{i:02d}" for i in range(40)]
+    assert len(report.report_folder(models)) <= 200
+    assert report.report_folder(models) != report.report_folder(models[:-1])
+
+
+def test_overwrite_protects_other_reports_and_unrelated_files(tmp_path: Path):
+    root = tmp_path / "reports"
+    model = root / "bagel"
+    model.mkdir(parents=True)
+    (root / "report_manifest.json").write_text("{}")
+    (model / "report_manifest.json").write_text("{}")
+    link = root / "other-model"
+    link.symlink_to(model)
+    unrelated = tmp_path / "unrelated"
+    unrelated.mkdir()
+    (unrelated / "data.csv").write_text("keep")
+    for destination in (root, link, unrelated):
+        with pytest.raises(report.ReportError):
+            report.check_report_destination(destination, overwrite=True)
+
+
 def test_missing_final_metric_row_fails_fast(tmp_path: Path):
     config = minimal_config()
     (tmp_path / "model" / "metric").mkdir(parents=True)

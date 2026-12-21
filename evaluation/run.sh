@@ -49,7 +49,12 @@ fi
 if [[ "${phase}" == "all" || "${phase}" == "generate" ]]; then bash "${HERE}/run_generate.sh" "$@"; fi
 if [[ "${phase}" == "all" || "${phase}" == "metrics" ]]; then bash "${HERE}/run_metrics.sh" "$@"; fi
 if [[ "${phase}" == "all" || "${phase}" == "report" || "${phase}" == "check" ]]; then
-  args=(--dataset-jsonl "${INPUT_JSON}" --metrics-root "${METRICS_ROOT}" --output-dir "${REPORT_ROOT}" --models "${models}" --protocol "${REPORT_PROTOCOL}")
+  args=(--dataset-jsonl "${INPUT_JSON}" --metrics-root "${METRICS_ROOT}" --models "${models}" --protocol "${REPORT_PROTOCOL}")
+  if [[ -n "${REPORT_ROOT:-}" ]]; then
+    args+=(--output-dir "${REPORT_ROOT}")
+  else
+    args+=(--reports-root "${OUTPUTS_ROOT}/reports")
+  fi
   [[ -z "${REPORT_CONFIG:-}" ]] || args+=(--config "${REPORT_CONFIG}")
   if [[ "${phase}" == "check" ]]; then args+=(--check-only); elif [[ "${REPORT_OVERWRITE:-0}" == "1" ]]; then args+=(--overwrite); fi
   evaluation_python "${PYTHON_BIN}" "${HERE}/benchmarker_metrics/build_metric_report.py" "${args[@]}"
