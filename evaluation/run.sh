@@ -29,7 +29,7 @@ Examples
   bash evaluation/run.sh check
   CONFIG_FILE="$PWD/config.env" bash evaluation/run.sh all bagel-sft-final
 
-The standard benchmark has 1,500 cases. Specify a model to avoid running all 12.
+The standard benchmark has 1,500 cases. Specify a model to avoid running all eight.
 Use --subset with a file from evaluation/sample_subset.py.
 For --context-scaling see evaluation/context_scaling/README.md.
 HELP
@@ -38,6 +38,10 @@ fi
 case "${phase}" in all|generate|metrics|report|check) ;; *) echo "[Error] Unknown phase: ${phase}" >&2; exit 2 ;; esac
 models="${MODELS:-all}"
 if (( $# > 0 )); then models="$(IFS=,; echo "$*")"; fi
+# Limit a full run's report to the models it actually evaluates.
+if [[ "${phase}" == "all" && "${models}" == "all" ]]; then
+  models="$(IFS=,; echo "${BENCHMARK_MODELS[*]}")"
+fi
 if [[ "${phase}" == "check" ]]; then
   evaluation_python "${PYTHON_BIN}" "${HERE}/check.py"
   for script in "${HERE}"/*.sh "${HERE}/benchmark_runner"/*.sh "${HERE}/benchmarker_metrics"/*.sh; do bash -n "${script}"; done

@@ -31,7 +31,7 @@ def sample_environment(tmp_path):
     input_json.write_text(json.dumps(sample) + "\n")
     env = dict(os.environ, PYTHON_BIN=sys.executable, INPUT_JSON=str(input_json),
                SCANNET_ROOT=str(tmp_path / "data"), GENERATION_ROOT=str(tmp_path / "generations"),
-               NUM_GPUS="0", API_NUM_WORKERS="1", CONFIG_FILE="", CUDA_VISIBLE_DEVICES="")
+               NUM_GPUS="0", CONFIG_FILE="", CUDA_VISIBLE_DEVICES="")
     return input_json, env
 
 

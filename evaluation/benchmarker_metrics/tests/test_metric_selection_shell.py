@@ -92,3 +92,21 @@ def test_duplicate_models_fail_before_dispatch(tmp_path):
     assert completed.returncode != 0
     assert "Duplicate model" in completed.stderr
     assert not capture.exists()
+
+
+def test_skip_retired_backend_but_keep_imported_predictions(tmp_path):
+    env, capture = metric_environment(tmp_path)
+    source = tmp_path / "generations/bagel"
+    target = source.rename(source.with_name("my-model"))
+    config = target / "run/run_config.json"
+    config.write_text(json.dumps({"model": "retired-backend"}))
+    command = ["bash", str(TASK_SCRIPT), "my-model"]
+    rejected = subprocess.run(command, env=env, text=True, capture_output=True)
+    assert rejected.returncode != 0 and "Skipping unsupported backend" in rejected.stdout
+    assert not capture.exists()
+
+    config.unlink()
+    (target / "run/import_manifest.json").write_text(json.dumps({"model": "my-model"}))
+    imported = subprocess.run(command, env=env, text=True, capture_output=True)
+    assert imported.returncode == 0, imported.stderr
+    assert capture.exists()

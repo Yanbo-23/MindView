@@ -57,14 +57,6 @@ MODEL_DISPLAY = {
     "dreamomni2": "DreamOmni2",
     "sensenova-u1.5": "SenseNova-U1.5",
     "sensenova-u1": "SenseNova-U1",
-    "nano-banana": "NanoBanana",
-    "nano-banana-pro": "NanoBanana-Pro",
-    "nanobanna-pro": "NanoBanana-Pro",
-    "nanobanana-pro": "NanoBanana-Pro",
-    "gemini-3-pro-image-preview": "NanoBanana-Pro",
-    "gpt-image-1.5": "GPT-image-1.5",
-    "gpt-image-2": "GPT-image-2",
-    "GPT-image-2": "GPT-image-2",
 }
 
 MODEL_ORDER = [
@@ -77,10 +69,6 @@ MODEL_ORDER = [
     "Qwen-Image-Edit-2511",
     "Emu3.5",
     "DreamOmni2",
-    "NanoBanana",
-    "NanoBanana-Pro",
-    "GPT-image-1.5",
-    "GPT-image-2",
 ]
 
 # column_name, display_name, shot-subcolumns, larger_is_better, numeric_format

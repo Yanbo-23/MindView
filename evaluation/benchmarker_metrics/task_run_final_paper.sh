@@ -2,9 +2,8 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../env.sh"
-FINAL_MODELS=(bagel bagel-sft-final flux2 qwen-image-edit-2511 emu3.5 dreamomni2 sensenova-u1 sensenova-u1.5 gpt-image-2 nano-banana-pro gpt-image-1.5 nano-banana)
 if (( $# > 0 )); then SELECTED_MODELS=("$@"); else IFS=',' read -ra SELECTED_MODELS <<< "${MODELS:-all}"; fi
-[[ "${#SELECTED_MODELS[@]}" != "1" || "${SELECTED_MODELS[0]}" != "all" ]] || SELECTED_MODELS=("${FINAL_MODELS[@]}")
+[[ "${#SELECTED_MODELS[@]}" != "1" || "${SELECTED_MODELS[0]}" != "all" ]] || SELECTED_MODELS=("${BENCHMARK_MODELS[@]}")
 METRICS_ROOT_BASE="${METRICS_ROOT}"
 BENCHMARK_OUTPUT_ROOT="${BENCHMARK_OUTPUT_ROOT:-${GENERATION_ROOT}}"
 declare -A seen=()

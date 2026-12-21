@@ -31,7 +31,7 @@ bash evaluation/run.sh generate bagel-sft-final
 ```
 
 For the base model, replace `bagel-sft-final` with `bagel`.
-**Always specify a model ID.** The default runs all 12 models, including four API models.
+Specify a model ID to avoid running all eight models.
 
 <a name="outputs-and-resume"></a>
 <a name="4-results"></a>
@@ -88,18 +88,5 @@ and [dependencies](../requirements-dreamomni2.txt) in the environment selected b
 
 Pixel-level agreement with the original experiment is unverified.
 See the [adapter notice](../third_party/dreamomni2/NOTICE.md) and [license](../third_party/dreamomni2/LICENSE).
-
-</details>
-
-<a name="api-models"></a>
-<details>
-<summary>API models</summary>
-
-Install [the API dependencies](../requirements-api.txt) in the environment selected
-by `API_PYTHON`. Export `OPENAI_API_KEY` in your shell. Set `API_NUM_WORKERS`
-to limit concurrent requests.
-
-- `gpt-image-2` and `gpt-image-1.5` use the default endpoint unless you set `API_BASE_URL`.
-- `nano-banana` and `nano-banana-pro` require a compatible gateway at `API_BASE_URL`.
 
 </details>

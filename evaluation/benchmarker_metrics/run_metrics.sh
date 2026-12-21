@@ -55,7 +55,7 @@ SNAPSHOT_PARENT="${SNAPSHOT_PARENT:-${METRICS_ROOT}/input_snapshots}"
 mkdir -p "${SNAPSHOT_PARENT}"
 SNAPSHOT_ROOT="$(mktemp -d "${SNAPSHOT_PARENT}/snapshot_$(date +%Y%m%d_%H%M%S)_XXXXXX")"
 
-evaluation_python "${PYTHON_BIN}" - "${LIVE_BENCHMARK_OUTPUT_ROOT}" "${SNAPSHOT_ROOT}" "${MODELS}" <<'PY'
+evaluation_python "${PYTHON_BIN}" - "${LIVE_BENCHMARK_OUTPUT_ROOT}" "${SNAPSHOT_ROOT}" "${MODELS}" "${BENCHMARK_MODELS[@]}" <<'PY'
 import json
 import os
 import sys
@@ -64,6 +64,7 @@ from pathlib import Path
 source_root = Path(sys.argv[1]).resolve()
 snapshot_root = Path(sys.argv[2]).resolve()
 selected_models = None if sys.argv[3] == "all" else set(sys.argv[3].split(","))
+supported_models = set(sys.argv[4:]) | {"dummy"}
 
 if not source_root.is_dir():
     raise SystemExit(f"[Snapshot][Error] benchmark output root not found: {source_root}")
@@ -116,6 +117,13 @@ for model_dir in sorted(path for path in source_root.iterdir() if path.is_dir())
     if selected_models is not None and model_dir.name not in selected_models:
         continue
     for run_dir in sorted(path for path in model_dir.iterdir() if path.is_dir()):
+        # Skip runs from retired backends. Imported predictions have no run_config.json.
+        config = run_dir / "run_config.json"
+        if config.is_file():
+            backend = json.loads(config.read_text(encoding="utf-8")).get("model")
+            if backend and backend not in supported_models:
+                print(f"[Snapshot] Skipping unsupported backend: {backend}")
+                continue
         shard_paths = sorted((run_dir / "shards").glob("rank_*.jsonl"))
         records, invalid_lines = read_shards(shard_paths)
         source_kind = "shards"

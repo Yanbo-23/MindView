@@ -5,7 +5,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../env.sh"
 
 NUM_GPUS="${NUM_GPUS:-1}"
-API_NUM_WORKERS="${API_NUM_WORKERS:-4}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-${GENERATION_ROOT}}"
 TASK="${TASK:-all}"
 MAX_SAMPLES="${MAX_SAMPLES:--1}"
@@ -29,7 +28,6 @@ QWEN_PYTHON="${QWEN_IMAGE_PYTHON:-${QWEN_PYTHON:-${PYTHON_BIN}}}"
 EMU3P5_PYTHON="${EMU3P5_PYTHON:-${PYTHON_BIN}}"
 DREAMOMNI2_PYTHON="${DREAMOMNI2_PYTHON:-${PYTHON_BIN}}"
 SENSENOVA_PYTHON="${SENSENOVA_PYTHON:-${PYTHON_BIN}}"
-API_PYTHON="${API_PYTHON:-${PYTHON_BIN}}"
 
 BAGEL_REPO_PATH="${BAGEL_REPO_PATH:-${REPO_ROOT}/sft}"
 BAGEL_MODEL_PATH="${BAGEL_MODEL_PATH:-${REPO_ROOT}/models/BAGEL-7B-MoT}"
@@ -56,16 +54,6 @@ SENSENOVA_REPO_PATH="${SENSENOVA_REPO_PATH:-}"
 SENSENOVA_U15_MODEL_PATH="${SENSENOVA_U15_MODEL_PATH:-${REPO_ROOT}/models/SenseNova-U1.5-8B-MoT}"
 SENSENOVA_U1_MODEL_PATH="${SENSENOVA_U1_MODEL_PATH:-${REPO_ROOT}/models/SenseNova-U1-8B-MoT}"
 SENSENOVA_DTYPE="${SENSENOVA_DTYPE:-bfloat16}"
-API_BASE_URL="${API_BASE_URL:-}"
-API_KEY_ENV="${API_KEY_ENV:-OPENAI_API_KEY}"
-NANOBANNA_MODEL_NAME="${NANOBANNA_MODEL_NAME:-gemini-3-pro-image-preview}"
-NANO_BANANA_MODEL_NAME="${NANO_BANANA_MODEL_NAME:-gemini-2.5-flash-image}"
-GPT_IMAGE_MODEL_NAME="${GPT_IMAGE_MODEL_NAME:-gpt-image-2}"
-GPT_IMAGE_15_MODEL_NAME="${GPT_IMAGE_15_MODEL_NAME:-gpt-image-1.5}"
-GPT_IMAGE_15_INPUT_FIDELITY="${GPT_IMAGE_15_INPUT_FIDELITY:-high}"
-GPT_IMAGE_OUTPUT_SIZE="${GPT_IMAGE_OUTPUT_SIZE:-1024x1024}"
-GPT_IMAGE_QUALITY="${GPT_IMAGE_QUALITY:-auto}"
-GPT_IMAGE_OUTPUT_FORMAT="${GPT_IMAGE_OUTPUT_FORMAT:-png}"
 
 [[ -s "${INPUT_JSON}" ]] || { echo "[Error] INPUT_JSON is missing or empty: ${INPUT_JSON}" >&2; exit 1; }
 for flag in OVERWRITE SKIP_COMPLETED SAVE_GT ALLOW_VARIABLE_CONTEXTS FLUX_CPU_OFFLOAD; do
@@ -140,30 +128,11 @@ else
   COMMON_ARGS+=(--no_save_gt)
 fi
 
-run_with_env() {
-  local python_bin="$1" display_name="$2" execution_mode="$3"
-  shift 3
-  local -a parallel_args
-  if [[ "${execution_mode}" == "api" ]]; then
-    parallel_args=(--num_gpus 0 --num_workers "${API_NUM_WORKERS}" --device cpu)
-  else
-    parallel_args=("${GPU_ARGS[@]}")
-  fi
-  echo "[Run] model=${display_name}, python=${python_bin}, workers=${parallel_args[*]}"
-  evaluation_python "${python_bin}" -m benchmark.run "${COMMON_ARGS[@]}" "${parallel_args[@]}" "$@"
-}
-
 run_with_python() {
   local python_bin="$1" display_name="$2"
   shift 2
-  run_with_env "${python_bin}" "${display_name}" gpu "$@"
-}
-
-check_api_key() {
-  if [[ -z "${!API_KEY_ENV:-}" ]]; then
-    echo "[Error] Export ${API_KEY_ENV} before running this API model."
-    exit 1
-  fi
+  echo "[Run] model=${display_name}, python=${python_bin}, workers=${GPU_ARGS[*]}"
+  evaluation_python "${python_bin}" -m benchmark.run "${COMMON_ARGS[@]}" "${GPU_ARGS[@]}" "$@"
 }
 
 should_run_model() {
@@ -188,7 +157,7 @@ should_run_model() {
 if [[ "${RUN_MODELS}" != "all" ]]; then
   IFS=',' read -ra requested_models <<< "${RUN_MODELS}"
   for model in "${requested_models[@]}"; do
-    case "${model}" in bagel|flux2|qwen-image-edit-2511|emu3.5|dreamomni2|sensenova-u1|sensenova-u1.5|nanobanna-pro|nano-banana|gpt-image-2|gpt-image-1.5|dummy) ;;
+    case "${model}" in bagel|flux2|qwen-image-edit-2511|emu3.5|dreamomni2|sensenova-u1|sensenova-u1.5|dummy) ;;
       *) echo "[Error] Unknown backend model: ${model}" >&2; exit 1 ;;
     esac
   done
@@ -199,13 +168,11 @@ fi
 if should_run_model "dreamomni2" && [[ ! -f "${DREAMOMNI2_REPO_PATH}/dreamomni2/pipeline_dreamomni2.py" || ! -f "${DREAMOMNI2_REPO_PATH}/utils/vprocess.py" ]]; then
   echo "[Error] DreamOmni2 requires the official repository in DREAMOMNI2_REPO_PATH (dreamomni2/pipeline_dreamomni2.py and utils/vprocess.py). See evaluation/benchmark_runner/README.md." >&2; exit 1
 fi
-if should_run_model "nanobanna-pro" || should_run_model "nano-banana"; then
-  [[ -n "${API_BASE_URL}" ]] || { echo "[Error] Gemini adapters require API_BASE_URL for an OpenAI-compatible image gateway." >&2; exit 1; }
-fi
 echo "[Config] RUN_MODELS=${RUN_MODELS} SEED=${SEED} OVERWRITE=${OVERWRITE}" \
      "SKIP_COMPLETED=${SKIP_COMPLETED} ALLOW_VARIABLE_CONTEXTS=${ALLOW_VARIABLE_CONTEXTS}"
 if should_run_model "dummy"; then
-  run_with_env "${PYTHON_BIN}" dummy api --model dummy --run_name "dummy_${RUN_TAG}"
+  evaluation_python "${PYTHON_BIN}" -m benchmark.run "${COMMON_ARGS[@]}" \
+    --num_gpus 0 --device cpu --model dummy --run_name "dummy_${RUN_TAG}"
 fi
 
 BAGEL_ARGS=(
@@ -234,7 +201,7 @@ if [[ -n "${BAGEL_CHECKPOINT_PATH}" ]]; then
 fi
 
 if should_run_model "bagel"; then
-  run_with_env "${BAGEL_PYTHON}" "bagel" gpu "${BAGEL_ARGS[@]}"
+  run_with_python "${BAGEL_PYTHON}" "bagel" "${BAGEL_ARGS[@]}"
 fi
 
 FLUX_ARGS=(
@@ -254,7 +221,7 @@ if [[ "${FLUX_CPU_OFFLOAD}" == "1" ]]; then
 fi
 
 if should_run_model "flux2"; then
-  run_with_env "${FLUX_PYTHON}" "flux2" gpu "${FLUX_ARGS[@]}"
+  run_with_python "${FLUX_PYTHON}" "flux2" "${FLUX_ARGS[@]}"
 fi
 
 QWEN_ARGS=(
@@ -293,59 +260,6 @@ SENSENOVA_U1_ARGS=(
 
 if should_run_model "sensenova-u1"; then
   run_with_python "${SENSENOVA_PYTHON}" "sensenova-u1" "${SENSENOVA_U1_ARGS[@]}"
-fi
-
-if should_run_model "nanobanna-pro"; then
-  check_api_key
-
-  run_with_env "${API_PYTHON}" "nanobanna-pro" api \
-    --model nanobanna-pro \
-    --run_name "nanobanna-pro_${RUN_TAG}" \
-    --model_name "${NANOBANNA_MODEL_NAME}" \
-    --base_url "${API_BASE_URL}" \
-    --api_key_env "${API_KEY_ENV}" \
-    --temperature 1.0
-fi
-
-if should_run_model "nano-banana"; then
-  check_api_key
-
-  run_with_env "${API_PYTHON}" "nano-banana" api \
-    --model nano-banana \
-    --run_name "nano-banana_${RUN_TAG}" \
-    --model_name "${NANO_BANANA_MODEL_NAME}" \
-    --base_url "${API_BASE_URL}" \
-    --api_key_env "${API_KEY_ENV}" \
-    --temperature 1.0
-fi
-
-if should_run_model "gpt-image-2"; then
-  check_api_key
-
-  run_with_env "${API_PYTHON}" "gpt-image-2" api \
-    --model gpt-image-2 \
-    --run_name "gpt-image-2_${RUN_TAG}" \
-    --model_name "${GPT_IMAGE_MODEL_NAME}" \
-    --base_url "${API_BASE_URL}" \
-    --api_key_env "${API_KEY_ENV}" \
-    --output_size "${GPT_IMAGE_OUTPUT_SIZE}" \
-    --quality "${GPT_IMAGE_QUALITY}" \
-    --output_format "${GPT_IMAGE_OUTPUT_FORMAT}"
-fi
-
-if should_run_model "gpt-image-1.5"; then
-  check_api_key
-
-  run_with_env "${API_PYTHON}" "gpt-image-1.5" api \
-    --model gpt-image-1.5 \
-    --run_name "gpt-image-1.5_${RUN_TAG}" \
-    --model_name "${GPT_IMAGE_15_MODEL_NAME}" \
-    --base_url "${API_BASE_URL}" \
-    --api_key_env "${API_KEY_ENV}" \
-    --output_size "${GPT_IMAGE_OUTPUT_SIZE}" \
-    --quality "${GPT_IMAGE_QUALITY}" \
-    --output_format "${GPT_IMAGE_OUTPUT_FORMAT}" \
-    --input_fidelity "${GPT_IMAGE_15_INPUT_FIDELITY}"
 fi
 
 EMU3P5_ARGS=(

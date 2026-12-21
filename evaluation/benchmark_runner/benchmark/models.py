@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-import base64
 import hashlib
 import json
 import math
 import os
 import random
-import re
 import sys
-import tempfile
 from abc import ABC, abstractmethod
-from io import BytesIO
 from pathlib import Path
 from typing import Any, Dict, List, Tuple, Type
 
@@ -53,20 +49,6 @@ def build_model(name: str, args) -> BaseModel:
     model = MODEL_REGISTRY[name](args)
     model.setup()
     return model
-
-
-def pil_to_b64(img: Image.Image, fmt: str = "PNG") -> str:
-    buf = BytesIO()
-    img.save(buf, format=fmt)
-    return base64.b64encode(buf.getvalue()).decode("utf-8")
-
-
-def save_response(req: InferenceRequest, obj: Any, name: str) -> str:
-    Path(req.response_dir).mkdir(parents=True, exist_ok=True)
-    path = Path(req.response_dir) / name
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=2)
-    return str(path)
 
 
 def derive_seed(base_seed: int, sample: Dict[str, Any]) -> int:
@@ -772,130 +754,6 @@ class SenseNovaU1Model(SenseNovaU15Model):
     """Local SenseNova-U1 multi-image editing adapter."""
 
     THINKING_ARG = "sensenova_u1_thinking"
-
-
-@register_model("nanobanna-pro")
-class NanobannaProModel(BaseModel):
-    """OpenAI-compatible chat.completions image generation, e.g. gemini-3-pro-image-preview."""
-
-    def setup(self) -> None:
-        from openai import OpenAI
-        self.client = OpenAI(base_url=self.args.base_url or None, api_key=os.getenv(self.args.api_key_env))
-
-    @staticmethod
-    def _extract_b64(content: str) -> List[str]:
-        pats = [
-            r"data:image/(?:png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\n\r]+)",
-            r"\(data:image/(?:png|jpeg|jpg|webp);base64,([^)]+)\)",
-        ]
-        out: List[str] = []
-        for p in pats:
-            out += re.findall(p, content or "")
-        return [re.sub(r"\s+", "", x.strip()) for x in out if x.strip()]
-
-    def infer(self, req: InferenceRequest) -> Tuple[Image.Image, Dict[str, Any]]:
-        content = [{"type": "text", "text": req.prompt}]
-        for img in req.images:
-            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{pil_to_b64(img)}"}})
-
-        resp = self.client.chat.completions.create(
-            model=self.args.model_name,
-            messages=[{"role": "user", "content": content}],
-            temperature=self.args.temperature,
-        )
-        resp_dict = resp.to_dict()
-        response_json = save_response(req, resp_dict, f"{req.sample['sample_id']}_response.json")
-        text = resp.choices[0].message.content or ""
-        Path(req.response_dir).mkdir(parents=True, exist_ok=True)
-        text_path = Path(req.response_dir) / f"{req.sample['sample_id']}_content.txt"
-        text_path.write_text(text, encoding="utf-8")
-
-        matches = self._extract_b64(text)
-        if not matches:
-            raise RuntimeError("No base64 image found in chat response")
-        img = Image.open(BytesIO(base64.b64decode(matches[0]))).convert("RGB")
-        return img, {"response_json": response_json, "response_text": str(text_path)}
-
-
-@register_model("nano-banana")
-class NanoBananaModel(NanobannaProModel):
-    """Gemini 2.5 Flash Image through the same OpenAI-compatible gateway."""
-
-
-@register_model("gpt-image-2")
-class GPTImage2Model(BaseModel):
-    """OpenAI Images Edit API, e.g. gpt-image-2 with multiple reference images."""
-
-    SLEEP_ENV = "GPT_IMAGE_2_SLEEP_SECONDS"
-    SUPPORTS_INPUT_FIDELITY = False
-
-    def setup(self) -> None:
-        from openai import OpenAI
-        self.client = OpenAI(base_url=self.args.base_url or None, api_key=os.getenv(self.args.api_key_env))
-
-    def infer(self, req: InferenceRequest) -> Tuple[Image.Image, Dict[str, Any]]:
-        tmp_paths, files = [], []
-        try:
-            for i, img in enumerate(req.images):
-                tmp = tempfile.NamedTemporaryFile(mode="wb", suffix=f"_{i}.png", delete=False)
-                img.save(tmp, format="PNG")
-                tmp.close()
-                tmp_paths.append(tmp.name)
-                files.append(open(tmp.name, "rb"))
-
-
-            import time
-
-            sleep_s = float(os.getenv(self.SLEEP_ENV, "10"))
-
-            if sleep_s > 0:
-                print(f"[{self.name}] sleep {sleep_s}s before API call")
-                time.sleep(sleep_s)
-
-            edit_kwargs = {
-                "model": self.args.model_name,
-                "image": files,
-                "prompt": req.prompt,
-                "size": self.args.output_size,
-                "quality": self.args.quality,
-                "output_format": self.args.output_format,
-                "n": 1,
-            }
-            input_fidelity = getattr(self.args, "input_fidelity", None)
-            if self.SUPPORTS_INPUT_FIDELITY and input_fidelity:
-                edit_kwargs["input_fidelity"] = input_fidelity
-            resp = self.client.images.edit(**edit_kwargs)
-        finally:
-            for f in files:
-                try:
-                    f.close()
-                except Exception:
-                    pass
-            for p in tmp_paths:
-                try:
-                    os.remove(p)
-                except OSError:
-                    pass
-
-        resp_dict = resp.to_dict()
-        response_json = save_response(req, resp_dict, f"{req.sample['sample_id']}_response.json")
-        b64 = None
-        for item in getattr(resp, "data", []) or []:
-            b64 = getattr(item, "b64_json", None)
-            if b64:
-                break
-        if not b64:
-            raise RuntimeError("No b64_json image found in Images Edit response")
-        img = Image.open(BytesIO(base64.b64decode(b64))).convert("RGB")
-        return img, {"response_json": response_json}
-
-
-@register_model("gpt-image-1.5")
-class GPTImage15Model(GPTImage2Model):
-    """GPT Image 1.5 using the shared multi-reference Images Edit adapter."""
-
-    SLEEP_ENV = "GPT_IMAGE_15_SLEEP_SECONDS"
-    SUPPORTS_INPUT_FIDELITY = True
 
 
 @register_model("bagel")

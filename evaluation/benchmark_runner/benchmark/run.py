@@ -196,7 +196,7 @@ def launch_workers(args) -> None:
         if args.num_workers > args.num_gpus:
             raise ValueError(
                 f"num_workers={args.num_workers} exceeds num_gpus={args.num_gpus}; "
-                "use --num_gpus 0 for CPU/API workers"
+                "use --num_gpus 0 for CPU workers"
             )
         worker_devices: List[Optional[str]] = parse_gpus(args.gpus, args.num_gpus)[:args.num_workers]
     else:
@@ -483,16 +483,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--emu_vq_path", default="")
     p.add_argument("--emu_tokenizer_path", default="")
     p.add_argument("--dreamomni2_flux_path", default="")
-
-    # API args
-    p.add_argument("--base_url", default="")
-    p.add_argument("--api_key_env", default="OPENAI_API_KEY")
-    p.add_argument("--model_name", default="gemini-3-pro-image-preview")
-    p.add_argument("--temperature", type=float, default=1.0)
-    p.add_argument("--output_size", default="1024x1024")
-    p.add_argument("--quality", default="auto", choices=["auto", "low", "medium", "high", "standard"])
-    p.add_argument("--output_format", default="png", choices=["png", "jpeg", "webp"])
-    p.add_argument("--input_fidelity", choices=["low", "high"], default=None)
 
     # BAGEL args
     p.add_argument("--bagel_checkpoint_path", default="", help="Optional BAGEL weight file; empty uses <model_path>/ema.safetensors")

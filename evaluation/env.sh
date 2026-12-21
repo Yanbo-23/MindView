@@ -10,6 +10,7 @@ if [[ "${SKIP_CONFIG:-0}" != "1" && -n "${CONFIG_FILE:-}" && "${EVALUATION_CONFI
   export EVALUATION_CONFIG_LOADED="${CONFIG_FILE}"
 fi
 export PYTHON_BIN="${PYTHON_BIN:-python}"
+BENCHMARK_MODELS=(bagel bagel-sft-final flux2 qwen-image-edit-2511 emu3.5 dreamomni2 sensenova-u1 sensenova-u1.5)
 standard_json="${REPO_ROOT}/resources/MindView-Bench/data/test.jsonl"
 full_index="${EVALUATION_ROOT}/data/merged_dataset_final.jsonl"
 if [[ "${context_scaling:-0}" == 1 ]]; then
