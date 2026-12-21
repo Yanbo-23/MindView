@@ -82,12 +82,13 @@ Follow the [spatial understanding guide](understanding/README.md) to test
 BAGEL-SFT on SAT-v2, MMSI-Bench and MindCube-Tiny. It includes a CPU data
 check and the command to score all 2,350 responses.
 
-## 🔔 Release Checklist
+## 🎯 MindCue
 
-- [x] MindView-Bench and MindView-Train
-- [x] BAGEL-SFT training code and inference weights
-- [x] Image generation, scoring and spatial understanding
-- [x] [MindCue](mindcue/README.md) for training-free view selection
+MindCue is a training-free method that selects additional views
+to support target-view generation.
+
+Follow the [MindCue guide](mindcue/README.md) to select views
+and evaluate BAGEL and BAGEL-SFT.
 
 ## 📄 Licenses
 
