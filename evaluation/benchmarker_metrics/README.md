@@ -1,10 +1,31 @@
 # Score generated views
 
-Run from the repository root. To score existing images, first
-[import your predictions](../README.md#evaluate-images-generated-outside-this-repository).
-Run both stages with the same configuration and output paths as
-[generation](../README.md#2-evaluate-bagel-sft). For a subset, repeat
-`--subset FILE` before each stage.
+Use the same four checkpoints for every model. For images generated outside
+this repository, follow [Evaluate your own predictions](../README.md#evaluate-images-generated-outside-this-repository).
+
+<a name="installation"></a>
+<a name="obtain-metric-checkpoints"></a>
+
+## 1. Download checkpoints
+
+Set up the [evaluation environment](../../docs/installation.md#evaluation),
+then run these commands from the repository root.
+
+```bash
+conda activate mindview
+hf download openai/clip-vit-large-patch14 --local-dir models/clip-vit-large-patch14
+hf download facebook/dinov2-large --local-dir models/dinov2-large
+hf download Qwen/Qwen3-VL-30B-A3B-Instruct --local-dir models/Qwen3-VL-30B-A3B-Instruct
+hf download facebook/VGGT-1B config.json model.safetensors --local-dir models/VGGT-1B
+```
+
+If your checkpoints are elsewhere, update the [model paths](../../config.env.example)
+in `config.env`.
+
+## 2. Run evaluation
+
+After [generation](../benchmark_runner/README.md#2-generate-images), score the images
+with the same `config.env`. Skip this step if you used `run.sh all`.
 
 ```bash
 export CONFIG_FILE="$PWD/config.env"
@@ -12,73 +33,46 @@ bash evaluation/run.sh metrics bagel-sft-final
 bash evaluation/run.sh report bagel-sft-final
 ```
 
-## Installation
+For another generator, replace `bagel-sft-final` in both commands with its model ID.
 
-Activate the [`mindview` Conda environment](../../docs/installation.md#evaluation).
-It includes the Qwen judge, CLIP, DINOv2 and the bundled VGGT code.
+<a name="how-scores-are-computed"></a>
 
-## Obtain metric checkpoints
+## 3. Evaluation metrics
 
-Use the same checkpoints across all models. These paths match
-[config.env.example](../../config.env.example).
-
-```bash
-hf download openai/clip-vit-large-patch14 \
-  --local-dir "$PWD/models/clip-vit-large-patch14"
-hf download facebook/dinov2-large \
-  --local-dir "$PWD/models/dinov2-large"
-hf download Qwen/Qwen3-VL-30B-A3B-Instruct \
-  --local-dir "$PWD/models/Qwen3-VL-30B-A3B-Instruct"
-hf download facebook/VGGT-1B config.json model.safetensors \
-  --local-dir "$PWD/models/VGGT-1B"
-```
-
-If your checkpoints are elsewhere, update these paths in `config.env`.
-
-| Model | Path variable |
-| --- | --- |
-| [CLIP](https://huggingface.co/openai/clip-vit-large-patch14) | `CLIP_MODEL_NAME` |
-| [DINOv2](https://huggingface.co/facebook/dinov2-large) | `DINO_MODEL_NAME` |
-| [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct) | `QWEN_MODEL_NAME` |
-| [VGGT](https://huggingface.co/facebook/VGGT-1B) | `VGGT_MODEL_PATH` |
-
-[Run evaluation](../../README.md#2-run-evaluation).
-
-## How scores are computed
-
-| Module | Input | Scores |
+| Metric | What it measures | Evaluator |
 | --- | --- | --- |
-| `clip_dino` | Target and prediction | DINO-I is feature cosine similarity × 100. CLIP-I is reported separately. |
-| `qwen_vl` | Target and prediction for Semantic and Spatial, prediction alone for Quality | Qwen3-VL rates each dimension from 0 to 10. Multiply by 10 for the report. |
-| `vggt` | Ten reference views, target and prediction | RScore measures rotation error. TScore measures translation error after scaling with sensor depth. |
+| DINO-I | Visual similarity to the target image | DINOv2 |
+| Semantic | Whether objects and their relationships match the target | Qwen3-VL |
+| Spatial | Agreement with the target viewpoint and scene layout | Qwen3-VL |
+| Quality | Visual coherence and rendering defects in the prediction alone | Qwen3-VL |
+| RScore | Camera rotation accuracy | VGGT |
+| TScore | Camera position accuracy | VGGT |
 
-The launcher looks up VGGT's ten reference images automatically. These
-images are used for geometric scoring only. The generator still receives
-the six input photos in the test split.
+**Avg6** is the mean of these six scores. Each score gives equal weight to the
+seven tasks. CLIP-I is reported separately.
+
+<details>
+<summary>Score calculation</summary>
+
+DINO-I is cosine similarity between image features multiplied by 100.
+Qwen3-VL rates each dimension from 0 to 10. The report multiplies each rating by 10.
+
+VGGT uses ten reference images to compare the predicted and target camera poses.
+Sensor depth sets the translation scale in meters. The generator still sees
+only the input views for the selected setting.
 
 ```text
 RScore = 100 × clip(1 − rotation_error_deg / 60, 0, 1)
 TScore = 100 × clip(1 − translation_error_m / 2, 0, 1)
 ```
 
-Compute the scores per sample, average within each task, then average the
-seven task means. Avg6 is the mean of the six primary scores. See
-[Context Scaling](../context_scaling/README.md) for comparisons across view counts.
+Compute each score per image, average within each task, then average the seven task means.
 
-## Reports and resume
+</details>
 
-Read `outputs/evaluation/reports/scores_by_model.csv` for model comparisons.
-[The report builder](build_metric_report.py) checks sample IDs, coverage and
-metric settings across all three modules. CSV and JSON files retain full
-precision. Files ending in `.paper.csv` round values for display.
+<a name="reports-and-resume"></a>
 
-- The launcher reads completed samples under `GENERATION_ROOT` and saves
-  scores in `METRICS_ROOT/<method>/`. It snapshots the metadata so workers
-  can finish writing new predictions during scoring.
-- To inspect one metric, set the other modules to zero using `RUN_CLIP_DINO`,
-  `RUN_QWEN_VL` and `RUN_VGGT`. Filter inputs with `SHOTS`, `TASKS`,
-  `DATASETS`, `RUNS` or `MAX_SAMPLES`. A final report needs every selected
-  sample and all six scores.
-- Resume checks input bytes, metric code, settings and runtime. Set
-  `OVERWRITE=1` and `SKIP_COMPLETED=0` in your config to recompute.
-  `REPORT_OVERWRITE=1` replaces an existing report.
+## 4. Results
+
+Compare models in `outputs/evaluation/reports/scores_by_model.csv`.
+Use the full-precision CSV for analysis and `.paper.csv` for rounded values.

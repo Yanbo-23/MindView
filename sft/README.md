@@ -28,8 +28,7 @@ cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
 
-To [check the model files and image paths](reference.md#data-checks) on CPU
-before training, you can run `bash sft/run.sh --check-images --dry-run`.
+To check model files and image paths on CPU, run `bash sft/run.sh --check-images --dry-run`.
 
 ## 2. Training
 
@@ -37,8 +36,24 @@ before training, you can run `bash sft/run.sh --check-images --dry-run`.
 bash sft/run.sh
 ```
 
-Run the same command to [resume from the latest complete checkpoint](reference.md#resuming-training).
+Rerun the same command to resume from the latest complete checkpoint.
 In a new shell, activate `mindview` and export `CONFIG_FILE` again.
+Use a new `--output-root` if you change training settings.
+
+<details>
+<summary>Try a small custom dataset</summary>
+
+After preparation, replace the path below with an eight-example training JSONL.
+This checks the inputs on CPU. Remove `--dry-run` to train for two steps on one GPU.
+
+```bash
+bash sft/run.sh --training-jsonl /path/to/small-shot6.jsonl \
+  --expected-rows 8 --snapshot-sha256 auto \
+  --gpus 0 --nproc-per-node 1 --total-steps 2 --warmup-steps 0 \
+  --save-every 1 --output-root "$PWD/outputs/sft-short" --dry-run
+```
+
+</details>
 
 <details>
 <summary>Training recipe</summary>
@@ -70,6 +85,7 @@ the effective batch size.
 ## 3. Checkpoints
 
 Training saves checkpoints in `outputs/sft/checkpoints/` and logs in `outputs/sft/logs/`.
+The published EMA weights are for inference only.
 To [evaluate your model](../evaluation/README.md#2-evaluate-bagel-sft), update this
 line in `config.env` to use the final EMA weights.
 
@@ -77,4 +93,4 @@ line in `config.env` to use the final EMA weights.
 BAGEL_SFT_FINAL_CHECKPOINT="$PWD/outputs/sft/checkpoints/0009999/ema.safetensors"
 ```
 
-[Custom runs](reference.md#custom-runs) · [CPU tests](reference.md#cpu-tests) · [BAGEL license](LICENSE)
+[BAGEL license](LICENSE)
