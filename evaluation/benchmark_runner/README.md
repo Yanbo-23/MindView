@@ -1,19 +1,15 @@
 # Generate views
 
-Generate 1,500 views with BAGEL-SFT or [another model](#3-supported-models).
-For generation and scoring in one run, see the [evaluation guide](../README.md#2-evaluate-bagel-sft).
-
+<a name="1-preparation"></a>
 <a name="bagel-and-bagel-sft"></a>
 
-## 1. Preparation
+## 1. BAGEL and BAGEL-SFT
 
-[Install the BAGEL dependencies](../../docs/installation.md#bagel), then download
-the [base model](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT) and
-[BAGEL-SFT weights](https://huggingface.co/wangyanbo/MindView-BAGEL-SFT)
-from the repository root. For base BAGEL alone, skip the second download.
+Run these commands from the repository root in the [`mindview` environment](../../docs/installation.md#bagel).
+[BAGEL-SFT](https://huggingface.co/wangyanbo/MindView-BAGEL-SFT) needs both downloads.
+For [BAGEL](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT) alone, run only the first.
 
 ```bash
-conda activate mindview
 hf download ByteDance-Seed/BAGEL-7B-MoT --local-dir models/BAGEL-7B-MoT
 hf download wangyanbo/MindView-BAGEL-SFT ema.safetensors \
   --local-dir models/MindView-BAGEL-SFT
@@ -21,8 +17,12 @@ hf download wangyanbo/MindView-BAGEL-SFT ema.safetensors \
 
 ## 2. Generate images
 
+For generation and scoring in one step, [run the full evaluation](../../README.md#2-run-evaluation).
+
+<details>
+<summary>Generate images without scoring</summary>
+
 [Download and extract MindView-Bench](../README.md#download-mindview-bench).
-Generation alone does not need the metric checkpoints.
 
 ```bash
 cp -n config.env.example config.env
@@ -30,27 +30,25 @@ export CONFIG_FILE="$PWD/config.env"
 bash evaluation/run.sh generate bagel-sft-final
 ```
 
-Use `bagel` for the base model or `bagel bagel-sft-final` for both.
-**Specify a model ID.** Otherwise the launcher selects all 12 models by
-default, including four API models.
+For the base model, replace `bagel-sft-final` with `bagel`.
+**Always specify a model ID.** The default runs all 12 models, including four API models.
 
-<a name="obtain-generation-resources"></a>
+<a name="outputs-and-resume"></a>
+<a name="4-results"></a>
 
-## 3. Supported models
+Rerun the command to resume. Use a new `OUTPUTS_ROOT` if you change the inputs, weights or settings.
 
-Set the paths for your model in `config.env`, then use its ID in the
-[generation command](#2-generate-images).
-
-<details>
-<summary>BAGEL and BAGEL-SFT</summary>
-
-- `bagel` uses the base directory at `BAGEL_MODEL_PATH`.
-- `bagel-sft-final` also needs `BAGEL_SFT_FINAL_CHECKPOINT` pointing to `ema.safetensors`.
-
-The [default paths](../../config.env.example) match the downloads above.
-Both models use 50 steps, seed 42, text guidance 4, image guidance 2 and timestep shift 3.
+[Score the images](../benchmarker_metrics/README.md) · [Compare different view counts](../context_scaling/README.md)
 
 </details>
+
+<a name="obtain-generation-resources"></a>
+<a name="3-supported-models"></a>
+
+## 3. Other models
+
+Configure your model in [`config.env`](../../config.env.example) and replace
+`bagel-sft-final` in the [generation command](#2-generate-images) with the model ID.
 
 <details>
 <summary>FLUX.2 and Qwen Image Edit</summary>
@@ -105,16 +103,3 @@ to limit concurrent requests.
 - `nano-banana` and `nano-banana-pro` require a compatible gateway at `API_BASE_URL`.
 
 </details>
-
-<a name="outputs-and-resume"></a>
-
-## 4. Results
-
-The BAGEL-SFT example saves 512 × 512 images under
-`outputs/evaluation/generations/bagel-sft-final/bagel_test/`.
-Open `generation_results.json` for image paths and `summary.json` for failures.
-
-Rerun the same command to resume. Set a new `OUTPUTS_ROOT` if you change
-the inputs, weights or generation settings.
-
-[Score the images](../benchmarker_metrics/README.md) · [Compare different view counts](../context_scaling/README.md)
