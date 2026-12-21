@@ -47,17 +47,19 @@ Follow the [installation guide](docs/installation.md) to set up MindView for eva
 
 - [Download MindView-Bench](evaluation/README.md#download-mindview-bench)
 - [Download the metric checkpoints](evaluation/benchmarker_metrics/README.md#obtain-metric-checkpoints)
-- [Download BAGEL-SFT](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) (generation only)
+- [Download BAGEL](evaluation/benchmark_runner/README.md#bagel-and-bagel-sft) (generation only)
 
 ### 2. Run Evaluation
 
-**Evaluate BAGEL-SFT**
+**Reproduce Leaderboard Results**
+
+We use BAGEL as an example. See [other supported models](evaluation/benchmark_runner/README.md#3-other-models) for more options.
 
 ```bash
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 
-bash evaluation/run.sh all bagel-sft-final
+bash evaluation/run.sh all bagel
 ```
 
 **Evaluate Your Own Predictions**
@@ -67,7 +69,7 @@ using one 512 × 512 RGB PNG per MindView-Bench sample.
 
 ### 3. Results
 
-- BAGEL-SFT — `outputs/evaluation/reports/scores_by_model.csv`
+- BAGEL — `outputs/evaluation/reports/scores_by_model.csv`
 - Your predictions — `outputs/external/reports/scores_by_model.csv`
 
 ## 🧠 Training
