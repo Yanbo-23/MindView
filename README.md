@@ -37,26 +37,79 @@ from natural language, and generate a spatially consistent view of the same scen
 
 ### 🏆 Leaderboard
 
-| Open‑Source Models    |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
-| :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
-| SenseNova-U1.5        | **51.3** | **58.0** | **52.8** | **42.6** |     69.7 | **41.7** |     43.2 |
-| FLUX.2                |     49.3 |     52.2 |     49.5 |     39.4 | **80.4** |     35.5 |     38.6 |
-| Qwen-Image-Edit-2511† |     47.9 |     52.4 |     49.2 |     38.6 |     69.5 |     37.2 |     40.3 |
-| Emu3.5†               |     45.0 |     44.9 |     41.0 |     31.2 |     67.2 |     36.0 | **49.9** |
-| SenseNova-U1          |     43.7 |     53.6 |     48.2 |     38.3 |     63.5 |     25.6 |     33.2 |
-| BAGEL                 |     40.0 |     48.3 |     44.5 |     33.6 |     47.1 |     34.7 |     31.9 |
-| DreamOmni2            |     40.0 |     41.7 |     36.0 |     28.8 |     65.5 |     25.2 |     42.7 |
+<table>
+  <thead>
+    <tr align="right">
+      <th align="left" width="190">Model</th>
+      <th>Overall</th> <th>DINO‑I</th> <th>Semantic</th> <th>Spatial</th> <th>Quality</th> <th>RScore</th> <th>TScore</th>
+    </tr>
+  </thead>
+  <tbody align="right">
+    <tr><th colspan="8" scope="rowgroup" align="left"><em>Open-Source Models</em></th></tr>
+    <tr>
+      <td align="left" nowrap>SenseNova-U1.5</td>
+      <td><b>51.3</b></td> <td><b>58.0</b></td> <td><b>52.8</b></td> <td><b>42.6</b></td> <td>69.7</td> <td><b>41.7</b></td> <td>43.2</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>FLUX.2</td>
+      <td>49.3</td> <td>52.2</td> <td>49.5</td> <td>39.4</td> <td><b>80.4</b></td> <td>35.5</td> <td>38.6</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>Qwen-Image-Edit-2511†</td>
+      <td>47.9</td> <td>52.4</td> <td>49.2</td> <td>38.6</td> <td>69.5</td> <td>37.2</td> <td>40.3</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>Emu3.5†</td>
+      <td>45.0</td> <td>44.9</td> <td>41.0</td> <td>31.2</td> <td>67.2</td> <td>36.0</td> <td><b>49.9</b></td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>SenseNova-U1</td>
+      <td>43.7</td> <td>53.6</td> <td>48.2</td> <td>38.3</td> <td>63.5</td> <td>25.6</td> <td>33.2</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>BAGEL</td>
+      <td>40.0</td> <td>48.3</td> <td>44.5</td> <td>33.6</td> <td>47.1</td> <td>34.7</td> <td>31.9</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>DreamOmni2</td>
+      <td>40.0</td> <td>41.7</td> <td>36.0</td> <td>28.8</td> <td>65.5</td> <td>25.2</td> <td>42.7</td>
+    </tr>
+  </tbody>
+  <tbody align="right">
+    <tr><th colspan="8" scope="rowgroup" align="left"><em>Closed-Source Models</em></th></tr>
+    <tr>
+      <td align="left" nowrap>GPT-Image-2</td>
+      <td><b>57.9</b></td> <td><b>63.0</b></td> <td><b>61.5</b></td> <td><b>49.0</b></td> <td><b>84.6</b></td> <td><b>49.9</b></td> <td>39.1</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>Nano Banana Pro</td>
+      <td>53.4</td> <td>60.0</td> <td>57.2</td> <td>45.4</td> <td>80.0</td> <td>38.8</td> <td>39.0</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>GPT-Image-1.5</td>
+      <td>53.3</td> <td>58.8</td> <td>58.9</td> <td>46.3</td> <td>82.2</td> <td>39.9</td> <td>33.5</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>Nano Banana</td>
+      <td>49.7</td> <td>56.5</td> <td>54.0</td> <td>41.7</td> <td>66.2</td> <td>39.0</td> <td><b>40.7</b></td>
+    </tr>
+  </tbody>
+</table>
 
-| Closed‑Source Models  |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
-| :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
-| GPT-Image-2           | **57.9** | **63.0** | **61.5** | **49.0** | **84.6** | **49.9** |     39.1 |
-| Nano Banana Pro       |     53.4 |     60.0 |     57.2 |     45.4 |     80.0 |     38.8 |     39.0 |
-| GPT-Image-1.5         |     53.3 |     58.8 |     58.9 |     46.3 |     82.2 |     39.9 |     33.5 |
-| Nano Banana           |     49.7 |     56.5 |     54.0 |     41.7 |     66.2 |     39.0 | **40.7** |
-
-| Fine‑Tuned            |  Overall |   DINO‑I | Semantic |  Spatial |  Quality |   RScore |   TScore |
-| :-------------------- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
-| BAGEL-SFT             |     64.4 |     68.0 |     71.0 |     57.1 |     61.8 |     61.7 |     66.5 |
+<table>
+  <thead>
+    <tr align="right">
+      <th align="left" width="190">Fine‑Tuned</th>
+      <th>Overall</th> <th>DINO‑I</th> <th>Semantic</th> <th>Spatial</th> <th>Quality</th> <th>RScore</th> <th>TScore</th>
+    </tr>
+  </thead>
+  <tbody align="right">
+    <tr>
+      <td align="left" nowrap>BAGEL-SFT</td>
+      <td>64.4</td> <td>68.0</td> <td>71.0</td> <td>57.1</td> <td>61.8</td> <td>61.7</td> <td>66.5</td>
+    </tr>
+  </tbody>
+</table>
 
 <a name="installation"></a>
 
