@@ -43,9 +43,8 @@ hf download RunsenXu/MMSI-Bench MMSI_Bench.parquet --repo-type dataset \
   --local-dir resources/understanding/MMSI-Bench
 ```
 
-Uncomment `SAT_V2_PARQUET` and `MMSI_PARQUET` in `config.env`, then omit
-`--allow-download` from the commands below. See [custom paths](reference.md#custom-paths)
-if your files are elsewhere.
+Uncomment `SAT_V2_PARQUET` and `MMSI_PARQUET` in `config.env` and adjust the
+paths if needed. Omit `--allow-download` from the commands below.
 
 </details>
 
@@ -94,5 +93,3 @@ bash understanding/run.sh all --allow-download --gpus 0,1 --nproc-per-node 2
 
 Open `outputs/understanding/summary.md` for accuracy by benchmark.
 The same scores are available in `summary.csv` and `summary.json`.
-
-[Scoring](reference.md#scoring) · [Saved results](reference.md#saved-results) · [CPU tests](reference.md#cpu-tests)
