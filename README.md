@@ -87,7 +87,7 @@ check and the command to score all 2,350 responses.
 - [x] MindView-Bench and MindView-Train
 - [x] BAGEL-SFT training code and inference weights
 - [x] Image generation, scoring and spatial understanding
-- [ ] MindCue (training-free view selection, code pending)
+- [x] [MindCue](mindcue/README.md) for training-free view selection
 
 ## 📄 Licenses
 
