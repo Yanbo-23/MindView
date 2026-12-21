@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="58" height="22" viewBox="0 0 58 22">
+  <style>
+    rect { fill: #def5eb; }
+    text { fill: #106654; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #153a34; }
+      text { fill: #8ae1c9; }
+    }
+  </style>
+  <rect width="58" height="22" rx="6"/>
+  <text x="29" y="16" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold">Open</text>
+</svg>

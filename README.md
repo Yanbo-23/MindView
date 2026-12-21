@@ -41,57 +41,65 @@ from natural language, and generate a spatially consistent view of the same scen
   <thead>
     <tr align="right">
       <th align="left" width="190">Model</th>
+      <th align="center">Access</th>
       <th>Overall</th> <th>DINO‑I</th> <th>Semantic</th> <th>Spatial</th> <th>Quality</th> <th>RScore</th> <th>TScore</th>
     </tr>
   </thead>
   <tbody align="right">
-    <tr><th colspan="8" scope="rowgroup" align="left"><em>Open-Source Models</em></th></tr>
-    <tr>
-      <td align="left" nowrap>SenseNova-U1.5</td>
-      <td><b>51.3</b></td> <td><b>58.0</b></td> <td><b>52.8</b></td> <td><b>42.6</b></td> <td>69.7</td> <td><b>41.7</b></td> <td>43.2</td>
-    </tr>
-    <tr>
-      <td align="left" nowrap>FLUX.2</td>
-      <td>49.3</td> <td>52.2</td> <td>49.5</td> <td>39.4</td> <td><b>80.4</b></td> <td>35.5</td> <td>38.6</td>
-    </tr>
-    <tr>
-      <td align="left" nowrap>Qwen-Image-Edit-2511†</td>
-      <td>47.9</td> <td>52.4</td> <td>49.2</td> <td>38.6</td> <td>69.5</td> <td>37.2</td> <td>40.3</td>
-    </tr>
-    <tr>
-      <td align="left" nowrap>Emu3.5†</td>
-      <td>45.0</td> <td>44.9</td> <td>41.0</td> <td>31.2</td> <td>67.2</td> <td>36.0</td> <td><b>49.9</b></td>
-    </tr>
-    <tr>
-      <td align="left" nowrap>SenseNova-U1</td>
-      <td>43.7</td> <td>53.6</td> <td>48.2</td> <td>38.3</td> <td>63.5</td> <td>25.6</td> <td>33.2</td>
-    </tr>
-    <tr>
-      <td align="left" nowrap>BAGEL</td>
-      <td>40.0</td> <td>48.3</td> <td>44.5</td> <td>33.6</td> <td>47.1</td> <td>34.7</td> <td>31.9</td>
-    </tr>
-    <tr>
-      <td align="left" nowrap>DreamOmni2</td>
-      <td>40.0</td> <td>41.7</td> <td>36.0</td> <td>28.8</td> <td>65.5</td> <td>25.2</td> <td>42.7</td>
-    </tr>
-  </tbody>
-  <tbody align="right">
-    <tr><th colspan="8" scope="rowgroup" align="left"><em>Closed-Source Models</em></th></tr>
     <tr>
       <td align="left" nowrap>GPT-Image-2</td>
+      <td align="center"><img src="assets/access-closed.svg" alt="Closed" align="absmiddle"></td>
       <td><b>57.9</b></td> <td><b>63.0</b></td> <td><b>61.5</b></td> <td><b>49.0</b></td> <td><b>84.6</b></td> <td><b>49.9</b></td> <td>39.1</td>
     </tr>
     <tr>
       <td align="left" nowrap>Nano Banana Pro</td>
+      <td align="center"><img src="assets/access-closed.svg" alt="Closed" align="absmiddle"></td>
       <td>53.4</td> <td>60.0</td> <td>57.2</td> <td>45.4</td> <td>80.0</td> <td>38.8</td> <td>39.0</td>
     </tr>
     <tr>
       <td align="left" nowrap>GPT-Image-1.5</td>
+      <td align="center"><img src="assets/access-closed.svg" alt="Closed" align="absmiddle"></td>
       <td>53.3</td> <td>58.8</td> <td>58.9</td> <td>46.3</td> <td>82.2</td> <td>39.9</td> <td>33.5</td>
     </tr>
     <tr>
+      <td align="left" nowrap>SenseNova-U1.5</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>51.3</td> <td>58.0</td> <td>52.8</td> <td>42.6</td> <td>69.7</td> <td>41.7</td> <td>43.2</td>
+    </tr>
+    <tr>
       <td align="left" nowrap>Nano Banana</td>
-      <td>49.7</td> <td>56.5</td> <td>54.0</td> <td>41.7</td> <td>66.2</td> <td>39.0</td> <td><b>40.7</b></td>
+      <td align="center"><img src="assets/access-closed.svg" alt="Closed" align="absmiddle"></td>
+      <td>49.7</td> <td>56.5</td> <td>54.0</td> <td>41.7</td> <td>66.2</td> <td>39.0</td> <td>40.7</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>FLUX.2</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>49.3</td> <td>52.2</td> <td>49.5</td> <td>39.4</td> <td>80.4</td> <td>35.5</td> <td>38.6</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen-Image-Edit-2511†</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>47.9</td> <td>52.4</td> <td>49.2</td> <td>38.6</td> <td>69.5</td> <td>37.2</td> <td>40.3</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>Emu3.5†</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>45.0</td> <td>44.9</td> <td>41.0</td> <td>31.2</td> <td>67.2</td> <td>36.0</td> <td><b>49.9</b></td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>SenseNova-U1</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>43.7</td> <td>53.6</td> <td>48.2</td> <td>38.3</td> <td>63.5</td> <td>25.6</td> <td>33.2</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>BAGEL</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>40.0</td> <td>48.3</td> <td>44.5</td> <td>33.6</td> <td>47.1</td> <td>34.7</td> <td>31.9</td>
+    </tr>
+    <tr>
+      <td align="left" nowrap>DreamOmni2</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
+      <td>40.0</td> <td>41.7</td> <td>36.0</td> <td>28.8</td> <td>65.5</td> <td>25.2</td> <td>42.7</td>
     </tr>
   </tbody>
 </table>
@@ -100,12 +108,14 @@ from natural language, and generate a spatially consistent view of the same scen
   <thead>
     <tr align="right">
       <th align="left" width="190">Fine‑Tuned</th>
+      <th align="center">Access</th>
       <th>Overall</th> <th>DINO‑I</th> <th>Semantic</th> <th>Spatial</th> <th>Quality</th> <th>RScore</th> <th>TScore</th>
     </tr>
   </thead>
   <tbody align="right">
     <tr>
       <td align="left" nowrap>BAGEL-SFT</td>
+      <td align="center"><img src="assets/access-open.svg" alt="Open" align="absmiddle"></td>
       <td>64.4</td> <td>68.0</td> <td>71.0</td> <td>57.1</td> <td>61.8</td> <td>61.7</td> <td>66.5</td>
     </tr>
   </tbody>
