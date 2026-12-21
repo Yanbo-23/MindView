@@ -27,7 +27,7 @@ Usage: bash evaluation/run.sh [--subset FILE | --context-scaling] PHASE [MODEL .
 
 Examples
   bash evaluation/run.sh check
-  CONFIG_FILE="$PWD/config.env" bash evaluation/run.sh all bagel-sft-final
+  CONFIG_FILE="$PWD/config.env" bash evaluation/run.sh all bagel
 
 The standard benchmark has 1,500 cases. Specify a model to avoid running all eight.
 Use --subset with a file from evaluation/sample_subset.py.

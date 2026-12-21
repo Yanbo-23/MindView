@@ -29,11 +29,11 @@ with the same `config.env`. Skip this step if you used `run.sh all`.
 
 ```bash
 export CONFIG_FILE="$PWD/config.env"
-bash evaluation/run.sh metrics bagel-sft-final
-bash evaluation/run.sh report bagel-sft-final
+bash evaluation/run.sh metrics bagel
+bash evaluation/run.sh report bagel
 ```
 
-For another generator, replace `bagel-sft-final` in both commands with its model ID.
+For another generator, replace `bagel` in both commands with its model ID.
 
 <a name="how-scores-are-computed"></a>
 
@@ -48,7 +48,7 @@ For another generator, replace `bagel-sft-final` in both commands with its model
 | RScore | Camera rotation accuracy | VGGT |
 | TScore | Camera position accuracy | VGGT |
 
-**Avg6** is the mean of these six scores. Each score gives equal weight to the
+**Overall** is the mean of these six scores. Each score gives equal weight to the
 seven tasks. CLIP-I is reported separately.
 
 <details>

@@ -14,21 +14,21 @@ anchor and target stay fixed. VGGT uses the same ten reference views for scoring
 
 ## Run the comparison
 
-Complete the [benchmark setup](../../README.md#1-preparation), including BAGEL-SFT.
+Complete the [benchmark setup](../../README.md#1-preparation), including BAGEL.
 Run these commands from the repository root.
 
 ```bash
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 bash evaluation/run.sh --context-scaling check
-bash evaluation/run.sh --context-scaling all bagel-sft-final
+bash evaluation/run.sh --context-scaling all bagel
 ```
 
-To compare both BAGEL models, replace `bagel-sft-final` with `bagel bagel-sft-final`.
+To include BAGEL-SFT, [download the SFT weights](../benchmark_runner/README.md#bagel-and-bagel-sft) and append `bagel-sft-final` to the command.
 
 ## Read the results
 
-Open `outputs/context_scaling/reports/bagel-sft-final/` to compare the [six metrics and Avg6](../benchmarker_metrics/README.md#how-scores-are-computed).
+Open `outputs/context_scaling/reports/bagel/` to compare the [six metrics and Overall](../benchmarker_metrics/README.md#how-scores-are-computed).
 For both models, open the `bagel+bagel-sft-final/` folder instead.
 
 | File | What it shows |

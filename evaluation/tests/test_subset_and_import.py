@@ -152,7 +152,7 @@ def test_ten_c6_report_uses_observed_task_macro_and_validates_every_selected_id(
     assert completed.returncode == 0, completed.stderr
     result = json.loads((tmp_path / "report/scores_by_model.json").read_text())["rows"][0]
     assert result["num_samples"] == 10
-    assert result["avg6"] == pytest.approx(sum(range(1, len(tasks) + 1)) * 10 / len(tasks))
+    assert result["Overall"] == pytest.approx(sum(range(1, len(tasks) + 1)) * 10 / len(tasks))
     records = json.loads((metrics / "my-model/vggt/results.json").read_text())
     (metrics / "my-model/vggt/results.json").write_text(json.dumps(records[:-1]))
     env["REPORT_ROOT"] = str(tmp_path / "missing-report")

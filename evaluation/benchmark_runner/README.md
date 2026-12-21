@@ -5,12 +5,16 @@
 
 ## 1. BAGEL and BAGEL-SFT
 
-Run these commands from the repository root in the [`mindview` environment](../../docs/installation.md#bagel).
-[BAGEL-SFT](https://huggingface.co/wangyanbo/MindView-BAGEL-SFT) needs both downloads.
-For [BAGEL](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT) alone, run only the first.
+Download [BAGEL](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT) from the repository root
+in the [`mindview` environment](../../docs/installation.md#bagel).
 
 ```bash
 hf download ByteDance-Seed/BAGEL-7B-MoT --local-dir models/BAGEL-7B-MoT
+```
+
+For [BAGEL-SFT](https://huggingface.co/wangyanbo/MindView-BAGEL-SFT), also download the fine-tuned weights.
+
+```bash
 hf download wangyanbo/MindView-BAGEL-SFT ema.safetensors \
   --local-dir models/MindView-BAGEL-SFT
 ```
@@ -27,10 +31,10 @@ For generation and scoring in one step, [run the full evaluation](../../README.m
 ```bash
 cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
-bash evaluation/run.sh generate bagel-sft-final
+bash evaluation/run.sh generate bagel
 ```
 
-For the base model, replace `bagel-sft-final` with `bagel`.
+For BAGEL-SFT, replace `bagel` with `bagel-sft-final`.
 Specify a model ID to avoid running all eight models.
 
 <a name="outputs-and-resume"></a>
@@ -48,7 +52,7 @@ Rerun the command to resume. Use a new `OUTPUTS_ROOT` if you change the inputs, 
 ## 3. Other models
 
 Configure your model in [`config.env`](../../config.env.example) and replace
-`bagel-sft-final` in the [generation command](#2-generate-images) with the model ID.
+`bagel` in the [generation command](#2-generate-images) with the model ID.
 
 <details>
 <summary>FLUX.2 and Qwen Image Edit</summary>

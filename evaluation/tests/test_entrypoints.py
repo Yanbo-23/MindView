@@ -134,7 +134,7 @@ def test_report_selected_model_cli_reads_complete_metrics_and_writes_outside_sou
                                text=True, capture_output=True)
     assert completed.returncode == 0, completed.stderr
     result = json.loads((tmp_path / "reports/scores_by_model.json").read_text())["rows"][0]
-    assert result["avg6"] == pytest.approx(460 / 6)
+    assert result["Overall"] == pytest.approx(460 / 6)
     assert result["num_samples"] == 1
 
 

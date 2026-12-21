@@ -1,6 +1,6 @@
 # Evaluate MindView
 
-After [preparation](#1-preparation), choose [BAGEL-SFT](#2-evaluate-bagel-sft) or [your own predictions](#3-evaluate-your-own-predictions).
+After [preparation](#1-preparation), choose [BAGEL](#2-evaluate-bagel) or [your own predictions](#3-evaluate-your-own-predictions).
 
 <a name="download-mindview-bench"></a>
 
@@ -25,15 +25,20 @@ cp -n config.env.example config.env
 export CONFIG_FILE="$PWD/config.env"
 ```
 
-## 2. Evaluate BAGEL-SFT
+<a name="2-evaluate-bagel-sft"></a>
+
+## 2. Evaluate BAGEL
 
 Install the [BAGEL dependencies](../docs/installation.md#bagel) and
-download [both checkpoints](benchmark_runner/README.md#bagel-and-bagel-sft).
+download the [base model](benchmark_runner/README.md#bagel-and-bagel-sft).
 Run the following command to generate and score all 1,500 predictions.
 
 ```bash
-bash evaluation/run.sh all bagel-sft-final
+bash evaluation/run.sh all bagel
 ```
+
+For BAGEL-SFT, set up the [SFT weights](benchmark_runner/README.md#bagel-and-bagel-sft)
+and replace `bagel` with `bagel-sft-final`.
 
 <a name="evaluate-images-generated-outside-this-repository"></a>
 
@@ -70,8 +75,8 @@ Replace `my-model` with a short name for your method, using no spaces.
 
 | Method | Score report |
 | --- | --- |
-| BAGEL-SFT | `outputs/evaluation/reports/bagel-sft-final/scores_by_model.csv` |
+| BAGEL | `outputs/evaluation/reports/bagel/scores_by_model.csv` |
 | Your predictions | `outputs/external/reports/my-model/scores_by_model.csv` |
 
-**Avg6** averages the [six metrics](benchmarker_metrics/README.md#how-scores-are-computed).
+**Overall** is the mean of the [six metrics](benchmarker_metrics/README.md#how-scores-are-computed).
 Each of the seven tasks has equal weight.

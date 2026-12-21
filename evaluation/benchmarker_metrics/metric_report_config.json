@@ -187,8 +187,8 @@
   ],
   "composites": [
     {
-      "name": "avg6",
-      "label": "Avg.",
+      "name": "Overall",
+      "label": "Overall",
       "members": [
         "dino_i",
         "semantic",
@@ -234,7 +234,7 @@
         "task_type"
       ],
       "rank_columns": "all_scores",
-      "primary_rank": "avg6"
+      "primary_rank": "Overall"
     },
     {
       "name": "table_c6_taskwise",
@@ -261,7 +261,7 @@
         "shot"
       ],
       "rank_columns": "all_scores",
-      "primary_rank": "avg6"
+      "primary_rank": "Overall"
     },
     {
       "name": "table_c6_overall",
@@ -288,7 +288,7 @@
         "task_type"
       ],
       "rank_columns": "all_scores",
-      "primary_rank": "avg6"
+      "primary_rank": "Overall"
     },
     {
       "name": "scores_by_model",
@@ -302,7 +302,7 @@
       ],
       "rank_within": [],
       "rank_columns": "all_scores",
-      "primary_rank": "avg6"
+      "primary_rank": "Overall"
     },
     {
       "name": "context_deltas",
@@ -327,14 +327,14 @@
           6
         ]
       ],
-      "primary_rank": "avg6_mean"
+      "primary_rank": "Overall_mean"
     }
   ],
   "output": {
     "write_sample_scores": true,
     "float_precision": 17,
     "paper_decimals": 2,
-    "primary_score": "avg6",
+    "primary_score": "Overall",
     "leader_table": "scores_by_model_shot"
   }
 }
